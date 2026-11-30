@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minimal sign-in · preview</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: #ffffff;
+    color: #1a1a1a;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    padding: 0 40px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .brand i {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    background: #141414;
+  }
+
+  .brand span { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; }
+
+  header .right {
+    margin-left: auto;
+    font-size: 12.5px;
+    color: #8a857c;
+  }
+
+  header .right a { color: #141414; text-decoration: none; font-weight: 500; }
+
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 0 40px 40px;
+  }
+
+  .panel {
+    width: 100%;
+    max-width: 344px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 30px;
+    font-weight: 680;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+
+  .sub {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: #737373;
+    margin-bottom: 34px;
+  }
+
+  .field { margin-bottom: 22px; }
+
+  label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: #a19b90;
+    margin-bottom: 7px;
+  }
+
+  .field input {
+    width: 100%;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid #e3e0da;
+    border-radius: 0;
+    background: none;
+    font-family: inherit;
+    font-size: 15px;
+    color: #1a1a1a;
+    outline: none;
+    transition: border-color 0.18s ease;
+  }
+
+  .field input::placeholder { color: #cfc9bf; }
+  .field input:focus { border-bottom-color: #1a1a1a; }
+
+  .btn {
+    width: 100%;
+    height: 40px;
+    margin-top: 8px;
+    border: 0;
+    border-radius: 9px;
+    background: #141414;
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .links {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 16px;
+    font-size: 12px;
+  }
+
+  .links a { color: #6b665d; text-decoration: none; }
+  .links a:first-child { color: #141414; font-weight: 500; }
+
+  footer {
+    padding: 0 40px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #b3ada3;
+  }
+
+  footer a { color: #8a857c; text-decoration: none; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <i aria-hidden="true"></i>
+      <span>浅梦</span>
+    </div>
+    <div class="right">还没有账号？<a href="#">创建一个</a></div>
+  </header>
+
+  <main>
+    <div class="panel">
+      <h1>登录</h1>
+      <p class="sub">使用注册时的邮箱继续。</p>
+
+      <div class="field">
+        <label for="email">邮箱</label>
+        <input id="email" type="email" placeholder="you@example.com">
+      </div>
+
+      <div class="field">
+        <label for="password">密码</label>
+        <input id="password" type="password" placeholder="输入密码">
+      </div>
+
+      <button class="btn" type="button">登录</button>
+
+      <div class="links">
+        <a href="#">忘记密码？</a>
+        <a href="#">使用验证码登录</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span>© 2026 Lumen</span>
+    <a href="#">帮助中心</a>
+  </footer>
+</body>
+</html>

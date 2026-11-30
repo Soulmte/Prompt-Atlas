@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analytics overview · preview</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: #f7f6f3;
+    color: #1a1a1a;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+  }
+
+  aside {
+    width: 52px;
+    border-right: 1px solid #e7e3dc;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 0;
+    gap: 6px;
+  }
+
+  .dot { width: 22px; height: 22px; border-radius: 6px; background: #141414; margin-bottom: 10px; }
+
+  .navbtn {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: #a19b90;
+  }
+  .navbtn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .navbtn.on { background: #f2efe9; color: #1a1a1a; }
+
+  main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+  header {
+    height: 54px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 20px;
+    border-bottom: 1px solid #e7e3dc;
+    background: #fff;
+  }
+
+  header h2 { font-size: 13.5px; font-weight: 600; }
+  header .live {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10.5px; color: #166534;
+    padding: 2px 7px; border-radius: 999px; background: #ecfdf5;
+  }
+  header .live i { width: 5px; height: 5px; border-radius: 50%; background: #16a34a; }
+
+  .range {
+    margin-left: auto;
+    display: inline-flex;
+    padding: 2px;
+    border: 1px solid #e7e3dc;
+    border-radius: 7px;
+    background: #faf9f7;
+  }
+  .range b {
+    padding: 3px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #6b665d;
+  }
+  .range b.on { background: #fff; color: #1a1a1a; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+
+  .body { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; }
+
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+  .kpi {
+    background: #fff;
+    border: 1px solid #e7e3dc;
+    border-radius: 10px;
+    padding: 12px 13px;
+  }
+
+  .kpi__label { font-size: 10.5px; color: #8a857c; margin-bottom: 6px; display: flex; align-items: center; gap: 5px; }
+  .kpi__label i { width: 5px; height: 5px; border-radius: 50%; background: #dc2626; }
+  .kpi__label.muted i { background: #d6d1c8; }
+
+  .kpi__value {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi__value strong { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
+  .kpi__value span { font-size: 11px; color: #8a857c; }
+
+  .kpi__delta { font-size: 10.5px; margin-top: 5px; }
+  .up { color: #b91c1c; }
+  .down { color: #15803d; }
+
+  .chartCard {
+    background: #fff;
+    border: 1px solid #e7e3dc;
+    border-radius: 10px;
+    padding: 12px 13px 6px;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chartCard__head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .chartCard__head b { font-size: 11.5px; font-weight: 600; }
+  .chartCard__head span { font-size: 10.5px; color: #a19b90; margin-left: auto; }
+
+  .chart { flex: 1; min-height: 74px; position: relative; }
+  .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .rows { display: flex; flex-direction: column; }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 84px 70px;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 2px;
+    border-top: 1px solid #f2efe9;
+    font-size: 11px;
+  }
+
+  .row:first-child { color: #a19b90; font-size: 10px; border-top: 0; }
+  .row b { font-weight: 500; }
+  .row .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; color: #6b665d; }
+  .row .pill { justify-self: end; padding: 1px 6px; border-radius: 999px; font-size: 10px; }
+  .p-red { background: #fef2f2; color: #b91c1c; }
+  .p-amber { background: #fffbeb; color: #b45309; }
+</style>
+</head>
+<body>
+  <aside>
+    <div class="dot"></div>
+    <span class="navbtn on"><svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M7 16V9"/><path d="M12 16V5"/><path d="M17 16v-4"/></svg></span>
+    <span class="navbtn"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg></span>
+    <span class="navbtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>
+  </aside>
+
+  <main>
+    <header>
+      <h2>概览</h2>
+      <span class="live"><i></i>实时</span>
+      <div class="range"><b>1h</b><b class="on">24h</b><b>7d</b></div>
+    </header>
+
+    <div class="body">
+      <div class="kpis">
+        <div class="kpi">
+          <p class="kpi__label"><i></i>错误率</p>
+          <p class="kpi__value"><strong>2.4</strong><span>%</span></p>
+          <p class="kpi__delta up">较昨日 +1.8 个百分点</p>
+        </div>
+        <div class="kpi">
+          <p class="kpi__label muted"><i></i>P95 延迟</p>
+          <p class="kpi__value"><strong>318</strong><span>ms</span></p>
+          <p class="kpi__delta down">较昨日 -42ms</p>
+        </div>
+        <div class="kpi">
+          <p class="kpi__label muted"><i></i>影响用户</p>
+          <p class="kpi__value"><strong>1,204</strong><span>人</span></p>
+          <p class="kpi__delta up">较昨日 +860</p>
+        </div>
+      </div>
+
+      <div class="chartCard">
+        <div class="chartCard__head">
+          <b>错误率趋势</b>
+          <span>每 10 分钟聚合</span>
+        </div>
+        <div class="chart">
+          <svg viewBox="0 0 640 90" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" y1="22" x2="640" y2="22" stroke="#f2efe9" stroke-width="1"/>
+            <line x1="0" y1="46" x2="640" y2="46" stroke="#f2efe9" stroke-width="1"/>
+            <line x1="0" y1="70" x2="640" y2="70" stroke="#f2efe9" stroke-width="1"/>
+            <path d="M0 74 C40 73 70 70 110 71 C150 72 180 66 220 68 C260 70 290 58 330 60 C370 62 400 40 440 30 C470 23 500 26 540 20 C580 14 610 16 640 12 L640 90 L0 90 Z" fill="rgba(185,28,28,0.07)"/>
+            <path d="M0 74 C40 73 70 70 110 71 C150 72 180 66 220 68 C260 70 290 58 330 60 C370 62 400 40 440 30 C470 23 500 26 540 20 C580 14 610 16 640 12" fill="none" stroke="#b91c1c" stroke-width="1.6"/>
+            <circle cx="640" cy="12" r="3" fill="#b91c1c"/>
+          </svg>
+        </div>
+        <div class="rows">
+          <div class="row"><span>接口</span><span>影响</span><span style="justify-self:end">状态</span></div>
+          <div class="row"><b class="code">POST /orders</b><span>超时 3.1%</span><span class="pill p-red">异常</span></div>
+          <div class="row"><b class="code">GET /inventory</b><span>超时 0.4%</span><span class="pill p-amber">观察</span></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

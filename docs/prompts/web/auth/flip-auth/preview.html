@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sliding auth panel · preview</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: #ece8e0;
+    color: #1a1a1a;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .card {
+    position: relative;
+    width: 880px;
+    max-width: 94%;
+    height: 486px;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 50px 100px -60px rgba(26, 26, 26, 0.6), 0 0 0 1px rgba(26, 26, 26, 0.06);
+    overflow: hidden;
+  }
+
+  .face {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    transition: transform 0.72s cubic-bezier(0.2, 0, 0, 1), opacity 0.36s ease;
+  }
+
+  /* 信息面板：登录态在左，注册态滑到右 */
+  .info {
+    left: 0;
+    background: #141414;
+    color: #fff;
+    padding: 44px 42px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0 22px 22px 0;
+    z-index: 2;
+  }
+
+  .card.is-signup .info {
+    transform: translateX(100%);
+    border-radius: 22px 0 0 22px;
+  }
+
+  .info__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: auto;
+  }
+
+  .info__brand i { width: 26px; height: 26px; border-radius: 8px; background: #fff; }
+  .info__brand span { font-size: 13px; font-weight: 600; }
+
+  .info h2 {
+    font-size: 27px;
+    line-height: 1.25;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    margin-bottom: 14px;
+    max-width: 320px;
+  }
+
+  .info p {
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: #a19b90;
+    max-width: 300px;
+    margin-bottom: 26px;
+  }
+
+  .info__switch {
+    align-self: flex-start;
+    height: 38px;
+    padding: 0 18px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 9px;
+    background: transparent;
+    color: #fff;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .info__switch:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.5); }
+
+  .info__switch--login { display: none; }
+  .card.is-signup .info__switch--signup { display: none; }
+  .card.is-signup .info__switch--login { display: block; }
+
+  .info__dots { display: flex; gap: 6px; margin-top: 22px; }
+  .info__dots i { width: 22px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.22); }
+  .info__dots i.on { background: #fff; }
+
+  /* 表单层 */
+  .form {
+    right: 0;
+    background: #fff;
+    padding: 40px 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .login { right: 0; opacity: 1; z-index: 1; }
+  .signup { left: 0; right: auto; opacity: 0; pointer-events: none; transform: translateX(-28px); z-index: 1; }
+
+  .card.is-signup .login { opacity: 0; pointer-events: none; transform: translateX(28px); }
+  .card.is-signup .signup { opacity: 1; pointer-events: auto; transform: translateX(0); }
+
+  .form h1 {
+    font-size: 22px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    margin-bottom: 5px;
+  }
+
+  .form .sub { font-size: 12.5px; color: #737373; margin-bottom: 22px; }
+
+  label { display: block; font-size: 11.5px; font-weight: 500; color: #404040; margin-bottom: 5px; }
+  .field { margin-bottom: 13px; }
+
+  input {
+    width: 100%;
+    height: 38px;
+    padding: 0 11px;
+    font-family: inherit;
+    font-size: 13px;
+    border: 1px solid #e3e0da;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input::placeholder { color: #b3ada3; }
+  input:focus { border-color: #141414; box-shadow: 0 0 0 3px rgba(20, 20, 20, 0.07); }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #6b665d;
+    margin: 2px 0 16px;
+  }
+
+  .row label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 400; color: #6b665d; }
+  .row input { width: 13px; height: 13px; accent-color: #141414; }
+  .row a { color: #141414; text-decoration: none; }
+
+  .btn {
+    width: 100%;
+    height: 38px;
+    border: 0;
+    border-radius: 8px;
+    background: #141414;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .mobile-switch {
+    display: none;
+    margin-top: 14px;
+    text-align: center;
+    font-size: 11.5px;
+    color: #8a857c;
+  }
+
+  .mobile-switch button {
+    border: 0;
+    background: none;
+    color: #141414;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 0;
+  }
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <aside class="face info">
+      <div class="info__brand">
+        <i aria-hidden="true"></i>
+        <span>浅梦</span>
+      </div>
+
+      <h2>把散在五个工具里的工作，收进一个地方。</h2>
+      <p>需求、文档、发版记录同一处检索，和你在用的 Git 直接打通。</p>
+
+      <button class="info__switch info__switch--signup" type="button" data-to="signup">
+        还没有账号？创建
+      </button>
+      <button class="info__switch info__switch--login" type="button" data-to="login">
+        已有账号？登录
+      </button>
+
+      <div class="info__dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+    </aside>
+
+    <section class="face form login">
+      <h1>登录</h1>
+      <p class="sub">使用你的工作邮箱继续。</p>
+
+      <div class="field">
+        <label for="email">邮箱</label>
+        <input id="email" type="email" placeholder="you@company.com">
+      </div>
+
+      <div class="field">
+        <label for="password">密码</label>
+        <input id="password" type="password" placeholder="••••••••">
+      </div>
+
+      <div class="row">
+        <label><input type="checkbox"> 记住我</label>
+        <a href="#">忘记密码？</a>
+      </div>
+
+      <button class="btn" type="button">登录</button>
+
+      <p class="mobile-switch">还没有账号？<button type="button" data-to="signup">创建</button></p>
+    </section>
+
+    <section class="face form signup">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+        <button type="button" class="info__back" data-to="login"
+          style="width:28px;height:28px;border:1px solid #e3e0da;border-radius:7px;background:#fff;cursor:pointer;display: flex; align-items: center; justify-content: center;color:#4a463f;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span style="font-size:11.5px;color:#a19b90;">返回登录</span>
+      </div>
+
+      <h1>创建账号</h1>
+      <p class="sub">14 天试用，不需要信用卡。</p>
+
+      <div class="field">
+        <label for="name">姓名</label>
+        <input id="name" type="text" placeholder="张伟">
+      </div>
+
+      <div class="field">
+        <label for="email2">工作邮箱</label>
+        <input id="email2" type="email" placeholder="you@company.com">
+      </div>
+
+      <div class="field">
+        <label for="password2">密码</label>
+        <input id="password2" type="password" placeholder="至少 8 位">
+      </div>
+
+      <button class="btn" type="button">创建账号</button>
+
+      <p class="mobile-switch">已有账号？<button type="button" data-to="login">登录</button></p>
+    </section>
+  </div>
+
+  <script>
+    const card = document.getElementById('card')
+    document.querySelectorAll('[data-to]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        card.classList.toggle('is-signup', btn.dataset.to === 'signup')
+      })
+    })
+  </script>
+</body>
+</html>

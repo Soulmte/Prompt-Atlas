@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mobile feed · preview</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: #f7f6f3;
+    color: #1a1a1a;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 22px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .status__right { display: flex; align-items: center; gap: 5px; }
+  .status__right i { display: block; width: 14px; height: 9px; border-radius: 2px; background: #1a1a1a; opacity: 0.85; }
+  .status__right i:nth-child(2) { width: 11px; opacity: 0.6; }
+  .status__right i:nth-child(3) { width: 18px; height: 9px; border-radius: 3px; opacity: 0.9; }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 20px 6px;
+  }
+
+  header h1 {
+    font-size: 22px;
+    font-weight: 680;
+    letter-spacing: -0.02em;
+  }
+
+  .avatar {
+    margin-left: auto;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(140deg, #b45309, #7c2d12);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .segments {
+    display: flex;
+    gap: 6px;
+    padding: 6px 20px 12px;
+  }
+
+  .segments span {
+    height: 28px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    font-size: 12px;
+    color: #6b665d;
+    background: #ece9e2;
+  }
+
+  .segments span.on {
+    background: #1a1a1a;
+    color: #fff;
+    font-weight: 500;
+  }
+
+  .feed {
+    flex: 1;
+    overflow: hidden;
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .item {
+    background: #fff;
+    border: 1px solid #eae6df;
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    gap: 12px;
+  }
+
+  .item__thumb {
+    width: 62px; height: 62px;
+    flex: none;
+    border-radius: 10px;
+    background: linear-gradient(150deg, #e8e2d6, #d6cec0);
+  }
+
+  .item__thumb--alt { background: linear-gradient(150deg, #dce8e4, #c3d6d1); }
+  .item__thumb--warm { background: linear-gradient(150deg, #f2e2d4, #e3c7b0); }
+
+  .item__body { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+
+  .item__meta {
+    font-size: 10.5px;
+    color: #a19b90;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .item__meta b { color: #6b665d; font-weight: 500; }
+
+  .item h2 {
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .item p {
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: #8a857c;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .item--lead {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .item--lead .item__cover {
+    height: 86px;
+    border-radius: 10px;
+    background:
+      radial-gradient(120% 100% at 15% 0%, rgba(255,255,255,0.55), transparent 60%),
+      linear-gradient(140deg, #e9dfd0, #cfc2ad);
+  }
+
+  .item--lead h2 { font-size: 15px; }
+
+  .tabbar {
+    flex: none;
+    height: 64px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    padding-bottom: 12px;
+    border-top: 1px solid #eae6df;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+  }
+
+  .tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 9.5px;
+    color: #a19b90;
+  }
+
+  .tab svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  .tab.on { color: #1a1a1a; font-weight: 600; }
+
+  .home-bar {
+    height: 22px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.92);
+  }
+
+  .home-bar i {
+    width: 116px; height: 4px;
+    border-radius: 999px;
+    background: #1a1a1a;
+    opacity: 0.85;
+  }
+</style>
+</head>
+<body>
+  <div class="status">
+    <span>9:41</span>
+    <span class="status__right"><i></i><i></i><i></i></span>
+  </div>
+
+  <header>
+    <h1>今日</h1>
+    <span class="avatar">林</span>
+  </header>
+
+  <div class="segments">
+    <span class="on">关注</span>
+    <span>推荐</span>
+    <span>附近</span>
+  </div>
+
+  <div class="feed">
+    <article class="item item--lead">
+      <div class="item__cover"></div>
+      <div class="item__body">
+        <div class="item__meta"><b>设计随笔</b> · 6 分钟前</div>
+        <h2>把「加载中」做成骨架屏，比转圈少 30% 的跳出</h2>
+        <p>骨架屏的作用不是装饰，是提前告诉用户内容长什么样。</p>
+      </div>
+    </article>
+
+    <article class="item">
+      <div class="item__thumb"></div>
+      <div class="item__body">
+        <div class="item__meta"><b>工程手记</b> · 22 分钟前</div>
+        <h2>一个接口慢 300ms，可能只是少了个索引</h2>
+        <p>排查顺序：先看慢查询日志，再看连接池。</p>
+      </div>
+    </article>
+
+    <article class="item">
+      <div class="item__thumb item__thumb--alt"></div>
+      <div class="item__body">
+        <div class="item__meta"><b>产品观察</b> · 1 小时前</div>
+        <h2>为什么你的空状态让人想卸载</h2>
+        <p>空状态不是「暂无数据」，是第一个引导动作。</p>
+      </div>
+    </article>
+
+    <article class="item">
+      <div class="item__thumb item__thumb--warm"></div>
+      <div class="item__body">
+        <div class="item__meta"><b>灵感库</b> · 2 小时前</div>
+        <h2>六个值得抄的定价页细节</h2>
+        <p>计费单位、推荐标记、取消入口的位置。</p>
+      </div>
+    </article>
+  </div>
+
+  <nav class="tabbar">
+    <span class="tab on">
+      <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>
+      首页
+    </span>
+    <span class="tab">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+      发现
+    </span>
+    <span class="tab">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16v10H9l-4 4V6Z"/></svg>
+      消息
+    </span>
+    <span class="tab">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/></svg>
+      我的
+    </span>
+  </nav>
+
+  <div class="home-bar"><i></i></div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "prompt-atlas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A static prompt library built with VitePress and deployed to GitHub Pages.",
+  "scripts": {
+    "gen": "node scripts/gen-data.mjs",
+    "dev": "npm run gen && vitepress dev docs",
+    "build": "npm run gen && vitepress build docs && pagefind --site docs/.vitepress/dist",
+    "preview": "vitepress preview docs"
+  },
+  "devDependencies": {
+    "gray-matter": "^4.0.3",
+    "markdown-it-container": "^4.0.0",
+    "pagefind": "^1.4.0",
+    "vitepress": "^1.6.4"
+  }
+}

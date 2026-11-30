@@ -1,0 +1,9 @@
+node_modules
+docs/.vitepress/dist
+docs/.vitepress/cache
+docs/.vitepress/data/prompts.json
+docs/public/search.json
+docs/public/previews
+*.log
+.DS_Store
+Thumbs.db

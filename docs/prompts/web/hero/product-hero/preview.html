@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product hero · preview</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: #fbfaf9;
+    color: #1a1a1a;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 52px 32px 0;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 26px;
+    padding: 0 11px;
+    border: 1px solid #e3e0da;
+    border-radius: 999px;
+    background: #fff;
+    font-size: 11.5px;
+    color: #6b665d;
+    margin-bottom: 26px;
+  }
+
+  .pill i {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: #16a34a;
+  }
+
+  h1 {
+    font-size: 46px;
+    line-height: 1.12;
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    max-width: 640px;
+    margin-bottom: 18px;
+  }
+
+  h1 em {
+    font-style: normal;
+    background: linear-gradient(transparent 62%, #fde68a 62%);
+  }
+
+  .sub {
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: #6b665d;
+    max-width: 500px;
+    margin-bottom: 28px;
+  }
+
+  .actions { display: flex; gap: 10px; margin-bottom: 40px; }
+
+  .btn {
+    height: 42px;
+    padding: 0 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .btn-primary { background: #1a1a1a; color: #fff; }
+  .btn-ghost { border: 1px solid #dedad3; color: #1a1a1a; background: #fff; }
+
+  .mock {
+    width: 100%;
+    max-width: 720px;
+    border: 1px solid #e3e0da;
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+    background: #fff;
+    box-shadow: 0 -1px 0 #fff inset, 0 18px 40px -28px rgba(26, 26, 26, 0.4);
+    overflow: hidden;
+    flex: 1;
+  }
+
+  .mock__bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border-bottom: 1px solid #f0ede8;
+    background: #faf9f7;
+  }
+
+  .mock__bar i { width: 7px; height: 7px; border-radius: 50%; background: #ddd8d0; }
+  .mock__bar span {
+    margin-left: 10px;
+    height: 18px;
+    flex: 1;
+    max-width: 180px;
+    border-radius: 5px;
+    background: #f0ede8;
+  }
+
+  .mock__body { display: flex; height: calc(100% - 34px); }
+
+  .mock__side {
+    width: 150px;
+    padding: 14px 12px;
+    border-right: 1px solid #f0ede8;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .mock__side b { height: 8px; border-radius: 4px; background: #eeeae4; }
+  .mock__side b:first-child { width: 60%; background: #1a1a1a; opacity: 0.8; }
+  .mock__side b:nth-child(3) { width: 78%; }
+
+  .mock__main { flex: 1; padding: 16px; }
+
+  .mock__cards { display: flex; gap: 10px; margin-bottom: 12px; }
+  .mock__card {
+    flex: 1;
+    height: 62px;
+    border: 1px solid #f0ede8;
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mock__card u { text-decoration: none; height: 7px; width: 46%; border-radius: 4px; background: #eeeae4; }
+  .mock__card strong { height: 15px; width: 64%; border-radius: 4px; background: #1a1a1a; opacity: 0.82; }
+
+  .mock__chart {
+    height: 96px;
+    border: 1px solid #f0ede8;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #faf9f7, #fff);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mock__chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="pill"><i></i>Public beta · 无需信用卡</span>
+    <h1>把内部工具做成<br><em>别人愿意用</em>的样子</h1>
+    <p class="sub">从数据表到审批流，一周内上线一套团队真正会打开的界面。不用设计稿，不用等前端排期。</p>
+
+    <div class="actions">
+      <a class="btn btn-primary" href="#">免费开始</a>
+      <a class="btn btn-ghost" href="#">看 2 分钟演示</a>
+    </div>
+
+    <div class="mock">
+      <div class="mock__bar"><i></i><i></i><i></i><span></span></div>
+      <div class="mock__body">
+        <div class="mock__side"><b></b><b></b><b></b><b></b><b></b></div>
+        <div class="mock__main">
+          <div class="mock__cards">
+            <div class="mock__card"><u></u><strong></strong></div>
+            <div class="mock__card"><u></u><strong></strong></div>
+            <div class="mock__card"><u></u><strong></strong></div>
+          </div>
+          <div class="mock__chart">
+            <svg viewBox="0 0 600 96" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 72 C60 68 90 44 140 46 C190 48 210 66 260 58 C310 50 330 26 380 30 C430 34 450 52 500 44 C550 36 580 22 600 20 L600 96 L0 96 Z" fill="rgba(26,26,26,0.05)"/>
+              <path d="M0 72 C60 68 90 44 140 46 C190 48 210 66 260 58 C310 50 330 26 380 30 C430 34 450 52 500 44 C550 36 580 22 600 20" fill="none" stroke="#1a1a1a" stroke-width="1.6"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

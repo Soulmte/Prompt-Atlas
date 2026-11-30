@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bento features · preview</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: #fbfaf9;
+    color: #1a1a1a;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { height: 100%; padding: 30px 36px; display: flex; flex-direction: column; }
+
+  .head { margin-bottom: 18px; }
+  .head h2 { font-size: 22px; font-weight: 650; letter-spacing: -0.025em; margin-bottom: 4px; }
+  .head p { font-size: 12.5px; color: #6b665d; }
+
+  .bento {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: 1.15fr 1fr;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  .cell {
+    border: 1px solid #e7e3dc;
+    border-radius: 12px;
+    background: #fff;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .cell--wide { grid-column: span 2; }
+
+  .icon {
+    width: 26px; height: 26px;
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    background: #f4f1ec;
+    margin-bottom: 10px;
+  }
+  .icon svg { width: 14px; height: 14px; stroke: #1a1a1a; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  .cell h3 { font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+  .cell p { font-size: 11.5px; line-height: 1.6; color: #6b665d; }
+
+  .cell--wide { flex-direction: row; gap: 18px; align-items: stretch; }
+  .cell--wide .text { flex: 1; display: flex; flex-direction: column; }
+
+  .viz {
+    flex: 1;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #faf9f7, #f4f1ec);
+    position: relative;
+    overflow: hidden;
+    min-height: 90px;
+  }
+
+  .viz__row {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    padding: 10px;
+    height: 100%;
+  }
+
+  .viz__row i {
+    flex: 1;
+    background: #1a1a1a;
+    border-radius: 3px 3px 0 0;
+    opacity: 0.82;
+  }
+
+  .cell--dark {
+    background: #141414;
+    border-color: #141414;
+    color: #fff;
+  }
+  .cell--dark p { color: #a3a3a3; }
+  .cell--dark .icon { background: rgba(255,255,255,.1); }
+  .cell--dark .icon svg { stroke: #fff; }
+
+  .hash {
+    margin-top: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    color: #a3a3a3;
+    padding-top: 8px;
+  }
+
+  .cell--dark .hash { color: #6b665d; }
+
+  .mini-dots { display: flex; gap: 4px; margin-top: auto; }
+  .mini-dots b { width: 18px; height: 6px; border-radius: 3px; background: #ece8e1; }
+  .mini-dots b:nth-child(2) { background: #1a1a1a; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <h2>一次接入，四个地方生效</h2>
+      <p>同一份配置驱动 CLI、编辑器、CI 和线上网关。</p>
+    </div>
+
+    <div class="bento">
+      <div class="cell cell--wide">
+        <div class="text">
+          <span class="icon">
+            <svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M7 16V9"/><path d="M12 16V5"/><path d="M17 16v-4"/></svg>
+          </span>
+          <h3>变更即时生效</h3>
+          <p>改一条规则，三秒内推到所有边缘节点，不需要重新部署应用。</p>
+          <div class="hash">rollout · 2.4s</div>
+        </div>
+        <div class="viz">
+          <div class="viz__row">
+            <i style="height:42%"></i><i style="height:58%"></i><i style="height:34%"></i>
+            <i style="height:72%"></i><i style="height:50%"></i><i style="height:88%"></i>
+            <i style="height:64%"></i><i style="height:46%"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="cell cell--dark">
+        <span class="icon">
+          <svg viewBox="0 0 24 24"><path d="M12 3.5 5 7v5c0 4.2 2.9 7.4 7 8.5 4.1-1.1 7-4.3 7-8.5V7l-7-3.5Z"/><path d="M9.5 12l1.8 1.8 3.4-3.6"/></svg>
+        </span>
+        <h3>默认安全</h3>
+        <p>密钥不离服务端，所有调用走签名。</p>
+        <div class="mini-dots"><b></b><b></b><b></b></div>
+      </div>
+
+      <div class="cell">
+        <span class="icon">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h10"/><path d="M4 17h13"/></svg>
+        </span>
+        <h3>可读的日志</h3>
+        <p>每次请求一条，字段固定。</p>
+      </div>
+
+      <div class="cell">
+        <span class="icon">
+          <svg viewBox="0 0 24 24"><path d="M12 4v16"/><path d="M4 12h16"/></svg>
+        </span>
+        <h3>零依赖接入</h3>
+        <p>一个 HTTP 端点，任何语言都能用。</p>
+      </div>
+
+      <div class="cell">
+        <span class="icon">
+          <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+        </span>
+        <h3>可回滚</h3>
+        <p>保留 30 天版本，一键切回上一版。</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
