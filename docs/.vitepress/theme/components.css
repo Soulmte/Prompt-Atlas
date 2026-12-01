@@ -87,47 +87,79 @@
   pointer-events: none;
 }
 
-/* App 卡片：手机壳从顶部伸入，下半部分被卡片裁切 */
+/* App 卡片：共享模拟器沿用横向缩略舞台，手机从顶部伸入并由卡片裁切 */
 .pa-thumb--phone {
+  border: 0;
+  background: transparent;
+}
+
+.pa-phone-simulator {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.pa-phone-simulator--thumbnail {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  aspect-ratio: 1024 / 560;
-  border: 0;
+  overflow: hidden;
   background: linear-gradient(160deg, var(--pa-soft), var(--vp-c-bg));
 }
 
-.pa-thumb__device {
+.pa-phone-simulator__device {
   position: relative;
-  width: 44%;
-  aspect-ratio: 375 / 812;
-  margin-top: 12px;
-  border: 4px solid #171614;
-  border-bottom: 0;
-  border-radius: 20px 20px 0 0;
-  background: #000;
+  flex: none;
+  box-sizing: border-box;
+  border-style: solid;
+  border-color: #171614;
+  background: #fff;
   overflow: hidden;
 }
 
-.pa-thumb__device iframe {
+.pa-phone-simulator--thumbnail .pa-phone-simulator__device {
+  margin-top: 12px;
+}
+
+.pa-phone-simulator__device iframe {
   position: absolute;
   top: 0;
   left: 0;
+  width: 375px;
+  height: 812px;
   border: 0;
-  transform-origin: top left;
   background: #fff;
+  transform: scale(var(--phone-scale));
+  transform-origin: top left;
 }
 
-.pa-thumb__notch {
+.pa-phone-simulator__notch {
   position: absolute;
-  top: 0;
+  top: var(--phone-notch-top);
   left: 50%;
-  width: 38%;
-  height: 9px;
-  transform: translateX(-50%);
-  background: #171614;
-  border-radius: 0 0 7px 7px;
   z-index: 2;
+  width: 96px;
+  height: 24px;
+  transform: translateX(-50%) scale(var(--phone-scale));
+  transform-origin: top center;
+  border-radius: 999px;
+  background: #171614;
+}
+
+.pa-phone-simulator--detail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 22px 16px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 0%, #1f1d19, #0c0b0a 72%);
+}
+
+.pa-phone-simulator--detail .pa-phone-simulator__device {
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.85), inset 0 0 0 1px #2a2a28;
 }
 
 /* 没有预览的条目：用 Markdown 摘要做缩略，底部渐隐 */
@@ -1456,47 +1488,6 @@ html[data-prompt-lang='zh'] .pa-lang[data-lang='en'] {
   border: 0;
 }
 
-.pa-preview--mobile .pa-preview__stage {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 26px 0;
-  background: radial-gradient(circle at 50% 0%, #1f1d19, #0c0b0a 72%);
-}
-
-.pa-phone {
-  position: relative;
-  height: 100%;
-  aspect-ratio: 375 / 812;
-  max-width: 92%;
-  border: 9px solid #141414;
-  border-radius: 42px;
-  background: #000;
-  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.85), inset 0 0 0 1px #2a2a28;
-  overflow: hidden;
-}
-
-.pa-phone iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  border-radius: 33px;
-  background: #fff;
-}
-
-.pa-phone__notch {
-  position: absolute;
-  top: 6px;
-  left: 50%;
-  width: 96px;
-  height: 24px;
-  transform: translateX(-50%);
-  background: #141414;
-  border-radius: 999px;
-  z-index: 2;
-}
-
 .pa-preview__caption {
   padding: 11px 14px;
   border-top: 1px solid var(--pa-line);
@@ -1506,19 +1497,19 @@ html[data-prompt-lang='zh'] .pa-lang[data-lang='en'] {
   background: var(--pa-soft);
 }
 
-/* 窄屏不压缩预览，而是保持桌面宽度交给横向滑动——
-   三列布局被压成 100px 一列时，预览就失去参考价值了 */
+/* 窄屏不压缩预览，而是保持桌面宽度交给横向滑动。
+   但 App 手机框不适用：它有自己的宽高比，被拉到 768px 就会被裁切 */
 @media (max-width: 900px) {
-  .pa-preview__stage {
+  .pa-preview:not(.pa-preview--mobile) .pa-preview__stage {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
 
-  .pa-preview__stage iframe {
+  .pa-preview:not(.pa-preview--mobile) .pa-preview__stage iframe {
     width: 768px;
   }
 
-  .pa-preview__bar::after {
+  .pa-preview:not(.pa-preview--mobile) .pa-preview__bar::after {
     content: '← 左右滑动 →';
     margin-left: auto;
     font-size: 10.5px;
@@ -1567,6 +1558,28 @@ html[data-prompt-lang='zh'] .pa-lang[data-lang='en'] {
 
 .VPDoc:has(.pa-preview) .vp-doc > h2 {
   margin-top: 36px;
+}
+
+/* 详情页占满左侧导航之后的可用列；默认主题仍为右侧 outline 预留空间，
+   隐藏 outline 后也要清除这个 flex 列，否则宽屏正文会视觉偏左。 */
+@media (min-width: 1280px) {
+  .VPDoc:has(.pa-preview) .container {
+    display: block;
+    max-width: none;
+  }
+
+  .VPDoc:has(.pa-preview) .content {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0 32px 128px;
+  }
+
+  .VPDoc:has(.pa-preview) .content-container {
+    width: 100%;
+    max-width: 960px;
+    margin-inline: auto;
+  }
 }
 
 @media (max-width: 640px) {

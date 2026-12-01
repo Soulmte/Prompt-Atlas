@@ -1,7 +1,8 @@
 ---
-title: 登录注册交替面板
+title: 交替面板 · 登录注册切换
 description: 信息面板与表单左右换位，一次点击平滑切换登录与注册。
-category: web-auth
+category: web-auth
+
 kind: [登录, 注册, 动态]
 tags: [登录, 注册, 动效, 布局]
 stack: Tailwind CSS + React
@@ -10,7 +11,7 @@ updated: 2026-11-30
 outline: false
 ---
 
-# 登录注册交替面板
+# 交替面板 · 登录注册切换
 
 一张卡片，两个状态。点击「创建账号」，左侧深色信息面板滑到右边，表单原地交叉淡换。
 

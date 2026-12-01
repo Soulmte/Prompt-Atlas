@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Multi-Model Synthesis · Product launch</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #101216;
+  --panel: #191c20;
+  --panel-2: #0d1013;
+  --line: #292d34;
+  --text: #e8e8ed;
+  --muted: #a4a7b2;
+  --quiet: #737884;
+  --cyan: #51d6eb;
+  --lav: #a4a7ff;
+  --violet: #7778f7;
+  --rose: #f0b3ba;
+  font-family: Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--bg);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+}
+
+button {
+  font: inherit;
+}
+
+.page {
+  width: min(100% - 48px,1240px);
+  margin: 0 auto;
+  padding: 28px 0 36px;
+}
+
+.intro {
+  text-align: center;
+}
+
+.version {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  padding: 4px 11px;
+  border: 1px solid #292e33;
+  border-radius: 999px;
+  background: #1c2024;
+  color: #b0c3ca;
+  font: 600 10px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;
+  letter-spacing: .045em;
+}
+
+.pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 0 3px #51d6eb18;
+}
+
+.version b {
+  color: var(--cyan);
+  font-weight: 650;
+}
+
+.version i {
+  font-style: normal;
+  color: #6f7882;
+}
+
+.intro h1 {
+  max-width: 920px;
+  margin: 28px auto 0;
+  font-size: clamp(38px,4.3vw,50px);
+  font-weight: 670;
+  letter-spacing: -.052em;
+  line-height: 1.08;
+}
+
+.intro h1 span {
+  color: var(--cyan);
+}
+
+.intro-copy {
+  max-width: 650px;
+  margin: 15px auto 0;
+  color: #c0c1cb;
+  font-size: 15px;
+  line-height: 1.62;
+}
+
+.composer {
+  width: min(100%,860px);
+  margin: 38px auto 0;
+  padding: 17px 18px 18px;
+  border: 1px solid #292d34;
+  border-radius: 28px;
+  background: linear-gradient(145deg,#25272e,#191c20 64%);
+  box-shadow: 0 22px 55px #0002;
+}
+
+.composer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.model-picker {
+  display: flex;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: 999px;
+  background: #111317;
+  border: 1px solid #292d34;
+}
+
+.model-button {
+  min-height: 32px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #b7b8c2;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .18s,color .18s;
+}
+
+.model-button:hover {
+  color: #fff;
+}
+
+.model-button[aria-pressed="true"] {
+  background: #292c33;
+  color: #f2f1f5;
+  box-shadow: 0 1px 2px #0005;
+}
+
+.model-button[aria-pressed="true"]::after {
+  content: " ACTIVE";
+  color: var(--cyan);
+  font: 600 9px ui-monospace,monospace;
+}
+
+.context {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: #111418;
+  color: #b8bdc6;
+  font: 600 10px ui-monospace,monospace;
+  letter-spacing: .05em;
+}
+
+.context svg {
+  width: 13px;
+  height: 13px;
+  stroke: var(--cyan);
+  fill: none;
+  stroke-width: 1.8;
+}
+
+.context-meter {
+  width: 33px;
+  height: 5px;
+  border-radius: 9px;
+  background: #30363d;
+  overflow: hidden;
+}
+
+.context-meter::after {
+  content: "";
+  display: block;
+  width: 82%;
+  height: 100%;
+  background: var(--cyan);
+  border-radius: inherit;
+}
+
+.intent {
+  position: relative;
+  min-height: 92px;
+  padding: 17px 42px 16px;
+  border: 1px solid #14171a;
+  background: #101215;
+  color: #e0e1e8;
+}
+
+.intent-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #969ba8;
+  font: 600 10px ui-monospace,monospace;
+  letter-spacing: .09em;
+}
+
+.intent-label svg {
+  width: 15px;
+  height: 15px;
+  color: var(--lav);
+}
+
+.intent p {
+  margin: 0;
+  color: #d6d7de;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.intent-state {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: #103039;
+  color: var(--cyan);
+  font: 600 9px ui-monospace,monospace;
+}
+
+.composer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 15px;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fact {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px;
+  border: 1px solid #282b31;
+  border-radius: 999px;
+  background: #13161a;
+  color: #c2c3cb;
+  font: 600 10px ui-monospace,monospace;
+}
+
+.fact svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: var(--lav);
+  stroke-width: 1.8;
+}
+
+.fact:first-child svg {
+  stroke: var(--cyan);
+}
+
+.synthesize {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 19px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--violet);
+  color: #10111a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s,transform .18s;
+}
+
+.synthesize:hover {
+  background: #9294ff;
+  transform: translateY(-1px);
+}
+
+.synthesize:disabled {
+  cursor: wait;
+  opacity: .86;
+  transform: none;
+}
+
+.synthesize svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+}
+
+.live-status {
+  min-height: 18px;
+  margin: 8px 4px 0;
+  text-align: right;
+  color: #a8dbc8;
+  font-size: 11px;
+}
+
+.dispatch {
+  margin-top: 38px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 17px;
+}
+
+.section-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 640;
+  letter-spacing: -.025em;
+}
+
+.section-heading h2::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+
+.section-heading p {
+  margin: 0;
+  color: #8e98c5;
+  font: 500 10px ui-monospace,monospace;
+  letter-spacing: .08em;
+}
+
+.dispatch-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 16px;
+}
+
+.data-note {
+  margin: 11px 2px 0;
+  color: #777e88;
+  font: 500 9px/1.5 ui-monospace,monospace;
+  letter-spacing: .035em;
+}
+
+.dispatch-card {
+  min-width: 0;
+  min-height: 282px;
+  padding: 23px 22px 20px;
+  border: 1px solid #1e2227;
+  border-radius: 27px;
+  background: #191c1f;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.card-tag {
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: #1b3036;
+  color: var(--cyan);
+  font: 650 9px ui-monospace,monospace;
+  letter-spacing: .06em;
+}
+
+.dispatch-card:nth-child(2) .card-tag {
+  background: #28283c;
+  color: #b5b6ff;
+}
+
+.dispatch-card:nth-child(3) .card-tag {
+  background: #382b30;
+  color: #efb9c0;
+}
+
+.card-icon {
+  width: 19px;
+  height: 19px;
+  color: var(--cyan);
+}
+
+.dispatch-card:nth-child(2) .card-icon {
+  color: #aaa9e8;
+}
+
+.dispatch-card:nth-child(3) .card-icon {
+  color: #e8c4c7;
+}
+
+.dispatch-card h3 {
+  margin: 20px 0 6px;
+  font-size: 19px;
+  line-height: 1.2;
+  font-weight: 640;
+  letter-spacing: -.035em;
+}
+
+.card-description {
+  min-height: 39px;
+  margin: 0;
+  color: #b3b5be;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 118px;
+  margin-top: 14px;
+  overflow: hidden;
+  background: #101215;
+  border: 1px solid #1b1e23;
+}
+
+.wave-visual {
+  width: 100%;
+  height: 100%;
+  min-height: 118px;
+}
+
+.wave-visual path {
+  fill: none;
+  stroke-width: 1.8;
+}
+
+.wave-a {
+  stroke: #276276;
+}
+
+.wave-b {
+  stroke: #43869a;
+}
+
+.wave-c {
+  stroke: #a0a4e9;
+}
+
+.wave-nodes circle {
+  fill: #111519;
+  stroke: #5ed3e6;
+  stroke-width: 2.3;
+}
+
+.visual-caption {
+  position: absolute;
+  right: 12px;
+  bottom: 9px;
+  color: var(--cyan);
+  font: 600 9px ui-monospace,monospace;
+  letter-spacing: .06em;
+}
+
+.trust-visual {
+  justify-content: flex-start;
+  align-items: stretch;
+  padding: 13px 14px;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.trust-id {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #c7c9d2;
+  font: 600 11px ui-monospace,monospace;
+}
+
+.trust-id svg {
+  width: 17px;
+  height: 17px;
+  color: var(--lav);
+}
+
+.trust-state {
+  margin-left: auto;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: #103039;
+  color: var(--cyan);
+  font-size: 8px;
+}
+
+.attestation {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #d1d2da;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.attestation svg {
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 50%;
+  background: #252832;
+  color: #bdc0ff;
+}
+
+.attestation small {
+  display: block;
+  margin-top: 3px;
+  color: #828792;
+  font: 9px ui-monospace,monospace;
+}
+
+.trust-line {
+  height: 4px;
+  margin-top: auto;
+  border-radius: 99px;
+  background: linear-gradient(90deg,#adafff,#58cde1);
+}
+
+.code-visual {
+  display: block;
+  padding: 13px 12px;
+  color: #9fa3ae;
+  font: 10px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;
+  white-space: pre-wrap;
+}
+
+.code-visual .code-file {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: #8b8f9a;
+}
+
+.code-visual .kw {
+  color: #70d9e8;
+}
+
+.code-visual .fn {
+  color: #b8b1ff;
+}
+
+.target {
+  display: grid;
+  grid-template-columns: minmax(0,1.5fr) minmax(280px,.8fr);
+  align-items: center;
+  gap: 28px;
+  margin-top: 36px;
+  padding: 23px;
+  border: 1px solid #202329;
+  border-radius: 30px;
+  background: #191c1f;
+}
+
+.target-copy {
+  padding: 16px 0 16px 2px;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: var(--cyan);
+  font: 650 10px ui-monospace,monospace;
+  letter-spacing: .09em;
+}
+
+.target h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  line-height: 1.22;
+  font-weight: 630;
+  letter-spacing: -.035em;
+}
+
+.target-copy p:last-child {
+  max-width: 620px;
+  margin: 0;
+  color: #bdc0c9;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.target-image {
+  position: relative;
+  min-height: 185px;
+  overflow: hidden;
+  border: 1px solid #2d3043;
+  background: linear-gradient(160deg,#2b2b4a,#202235 62%,#171921);
+}
+
+.target-image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .5s ease;
+}
+
+.target-image:hover img {
+  transform: scale(1.025);
+}
+
+.target-image.is-fallback img {
+  display: none;
+}
+
+.target-fallback {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  color: #8179ff;
+}
+
+.target-image.is-fallback .target-fallback {
+  display: grid;
+}
+
+.target-fallback svg {
+  width: 43px;
+  height: 43px;
+}
+
+.target-caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 10px;
+  background: linear-gradient(0deg,#101116e8,transparent);
+  color: #dedde9;
+  font: 600 9px ui-monospace,monospace;
+  letter-spacing: .035em;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+@media(max-width:900px) {
+  .desktop-break {
+    display: none;
+  }
+
+  .page {
+    width: min(100% - 40px,760px);
+    padding-top: 24px;
+  }
+
+  .intro h1 {
+    max-width: 720px;
+    font-size: clamp(38px,6.3vw,48px);
+  }
+
+  .composer {
+    margin-top: 30px;
+  }
+
+  .dispatch {
+    margin-top: 32px;
+  }
+
+  .dispatch-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .dispatch-card:last-child {
+    grid-column: 1/-1;
+  }
+
+  .target {
+    grid-template-columns: minmax(0,1.1fr) minmax(240px,.9fr);
+    gap: 20px;
+  }
+
+  .section-heading p {
+    font-size: 9px;
+  }
+}
+
+@media(max-width:620px) {
+  .page {
+    width: calc(100% - 36px);
+    padding-top: 22px;
+  }
+
+  .intro h1 {
+    margin-top: 21px;
+    font-size: clamp(35px,9vw,43px);
+    line-height: 1.08;
+  }
+
+  .intro-copy {
+    font-size: 13px;
+  }
+
+  .composer {
+    margin-top: 26px;
+    padding: 12px;
+    border-radius: 22px;
+  }
+
+  .composer-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .model-picker {
+    width: 100%;
+    justify-content: space-between;
+    border-radius: 15px;
+  }
+
+  .model-button {
+    padding: 0 8px;
+    font-size: 10px;
+  }
+
+  .context {
+    align-self: flex-end;
+  }
+
+  .intent {
+    padding: 15px 14px;
+    min-height: 116px;
+  }
+
+  .intent-state {
+    position: static;
+    display: inline-block;
+    margin-bottom: 7px;
+  }
+
+  .intent-label {
+    margin-bottom: 6px;
+  }
+
+  .intent p {
+    font-size: 12px;
+  }
+
+  .composer-bottom {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .facts {
+    gap: 6px;
+  }
+
+  .fact {
+    font-size: 9px;
+  }
+
+  .synthesize {
+    width: 100%;
+  }
+
+  .live-status {
+    text-align: left;
+  }
+
+  .dispatch {
+    margin-top: 28px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 13px;
+  }
+
+  .section-heading h2 {
+    font-size: 17px;
+  }
+
+  .dispatch-grid {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+
+  .dispatch-card,.dispatch-card:last-child {
+    grid-column: auto;
+    min-height: 0;
+    padding: 19px;
+  }
+
+  .dispatch-card h3 {
+    margin-top: 15px;
+  }
+
+  .card-description {
+    min-height: 0;
+  }
+
+  .visual {
+    min-height: 126px;
+  }
+
+  .target {
+    grid-template-columns: 1fr;
+    gap: 17px;
+    margin-top: 23px;
+    padding: 17px;
+    border-radius: 23px;
+  }
+
+  .target-copy {
+    padding: 2px 0;
+  }
+
+  .target h2 {
+    font-size: 21px;
+  }
+
+  .target-image {
+    min-height: 185px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .model-button,.synthesize,.target-image img {
+    transition: none;
+  }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <section class="intro" aria-labelledby="hero-title">
+    <div class="version"><span class="pulse" aria-hidden="true"></span><b>MULTI-MODAL GENERATIVE CORE 2025</b><i>✳</i><span>v4.19-STABLE</span></div>
+    <h1 id="hero-title">Synthesizing ideas into <span>reality</span> at the<br class="desktop-break"> speed of thought.</h1>
+    <p class="intro-copy">Harness simultaneous frontier intelligence models. Transform ambiguous prompts into production architecture, spatial mockups, and executable algorithms.</p>
+  </section>
+
+  <section class="composer" aria-label="Synthesis simulation controls">
+    <div class="composer-top">
+      <div class="model-picker" role="group" aria-label="Choose a concept model">
+        <button class="model-button" type="button" data-model="claude" aria-pressed="true">Claude 3.7 Sonnet</button>
+        <button class="model-button" type="button" data-model="gpt" aria-pressed="false">GPT-4.5 Ultra</button>
+        <button class="model-button" type="button" data-model="gemini" aria-pressed="false">Gemini 2.5 Flash</button>
+      </div>
+      <div class="context"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.36-6.36-2.12 2.12M7.76 16.24l-2.12 2.12m12.72 0-2.12-2.12M7.76 7.76 5.64 5.64"/><circle cx="12" cy="12" r="4"/></svg>4096 CONTEXT<span class="context-meter" aria-hidden="true"></span></div>
+    </div>
+    <div class="intent">
+      <div class="intent-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 7v5c0 4.5 3.1 7.2 7.5 9 4.4-1.8 7.5-4.5 7.5-9V7L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>INTENT PAYLOAD</div>
+      <span class="intent-state">RAW_SYNTH</span>
+      <p id="prompt-display">Design an autonomous micro-grid system with localized battery storage and biometric access for a high-altitude coastal biosphere research pavilion.</p>
+    </div>
+    <div class="composer-bottom">
+      <div class="facts" aria-label="Illustrative synthesis telemetry">
+        <span class="fact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-13h-7z"/></svg>0.42s latency</span>
+        <span class="fact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5.5c0 4.2-3.1 7.4-8 9.5-4.9-2.1-8-5.3-8-9.5V6z"/></svg>1.8k Tokens</span>
+        <span class="fact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>FIPS-140-3</span>
+      </div>
+      <button class="synthesize" id="synthesize" type="button"><span>Synthesize Canvas</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Zm7 11 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14Z"/></svg></button>
+    </div>
+    <p class="live-status" id="synthesis-status" aria-live="polite"></p>
+  </section>
+
+  <section class="dispatch" aria-labelledby="dispatch-title">
+    <div class="section-heading"><h2 id="dispatch-title">Telemetry &amp; Production Dispatch</h2><p>NODE_PARALLEL_EXECUTION_ONLINE</p></div>
+    <div class="dispatch-grid">
+      <article class="dispatch-card">
+        <div class="card-head"><span class="card-tag">01 / TOPOLOGY</span><svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="6" height="6" rx="1"/><rect x="15" y="14" width="6" height="6" rx="1"/><path d="M9 7h4a2 2 0 0 1 2 2v5M12 12l3 2"/></svg></div>
+        <h3>Microgrid Bus Matrix</h3><p class="card-description">Dynamic phase-load balancing with automated fault isolation for dual 480V solar arrays and storage pods.</p>
+        <div class="visual" role="img" aria-label="Two synchronized microgrid load waves with connected nodes">
+          <svg class="wave-visual" viewBox="0 0 340 118" preserveAspectRatio="none" aria-hidden="true"><path class="wave-a" d="M8 67C42 41 63 45 96 66s56 32 88 7 48-40 78-20 42 31 70 5"/><path class="wave-b" d="M8 76c29 17 52 9 82-11s59-28 91-10 52 37 82 27 46-21 69-8"/><path class="wave-c" d="M8 71c34-4 55 18 86 13s50-42 80-43 49 29 74 39 49 8 84-4"/><g class="wave-nodes"><circle cx="119" cy="78" r="4"/><circle cx="226" cy="48" r="4"/></g></svg><span class="visual-caption">99.98% HARMONIC EFFICIENCY</span>
+        </div>
+      </article>
+      <article class="dispatch-card">
+        <div class="card-head"><span class="card-tag">02 / CRYPTO SHIELD</span><svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3 20 6v5.5c0 4.2-3.1 7.4-8 9.5-4.9-2.1-8-5.3-8-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <h3>Iris &amp; Passkey Trust Gate</h3><p class="card-description">FIDO2 WebAuthn cryptographic handshake paired with hardware-enclave biometric iris templates.</p>
+        <div class="visual trust-visual" role="img" aria-label="Zero-knowledge identity attestation secured in a hardware enclave"><div class="trust-id"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>ZK-Iris-Auth#081<span class="trust-state">100% ZERO-KNOWLEDGE</span></div><div class="attestation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 2 2.8 2 3.4-.1.9 3.3 2.7 2.1-1.1 3.2 1.1 3.2-2.7 2.1-.9 3.3-3.4-.1-2.8 2-2.8-2-3.4.1-.9-3.3-2.7-2.1 1.1-3.2-1.1-3.2 2.7-2.1.9-3.3 3.4.1L12 2Z"/><path d="m8 12 2.5 2.5L16 9"/></svg><span>Hardware Key Attested<small>SECURE_ENCLAVE_T3_VALID</small></span></div><div class="trust-line"></div></div>
+      </article>
+      <article class="dispatch-card">
+        <div class="card-head"><span class="card-tag">03 / REALTIME KERNEL</span><svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m8 10 3 2-3 2m5 0h3"/></svg></div>
+        <h3>Kernel Dispatcher</h3><p class="card-description">Bare-metal deterministic execution loops compiled to RISC-V microcontrollers with zero runtime overhead.</p>
+        <div class="visual code-visual" role="img" aria-label="Illustrative Rust code for deterministic dispatch"><div class="code-file"><span>dispatcher.rs</span><span>no_std</span></div><code><span class="kw">pub async fn</span> <span class="fn">dispatch_bus</span>(load: &amp;BusLoad) {<br>  let status = Enclave::verify().await?;<br>  <span class="kw">StorageMesh::balance</span>(load, status);<br>}</code></div>
+      </article>
+    </div>
+    <p class="data-note">CONCEPT TELEMETRY · all model states, locations, and performance figures are illustrative.</p>
+  </section>
+
+  <section class="target" aria-labelledby="target-title">
+    <div class="target-copy"><p class="eyebrow">SYNTHESIS SIMULATION TARGET</p><h2 id="target-title">High-Altitude Biosphere Research Complex</h2><p>Autonomous bio-dome cluster deployed along high-winds coastal cliffs. Energy loads, moisture harvesting, and secure lab perimeter managed end-to-end via multi-agent synthesis.</p></div>
+    <div class="target-image"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDE3YfozSXjMZ4YW0TKwawDDT2CY0Xzx1NIIEbZaTvagfY7tMFkaGGiMm6YjmH0LPNJx7W-SGEBzfI_4DAMj1JlI3VjvavCduHUbsCdWgTwAipqAPNDst__WzmGPnvfnuI0Tw4BpXAx3ekGDCX9zFyR35oSRlH0_7ssTM27ayednsVXjuuk4Sbt_lk-cOyb3K1D2BxvmpIPPSFGHFJToPxzL3-OR2x4axMUXfNXoBNe" alt="Futuristic research pavilion among coastal cliffs at twilight" loading="lazy"><div class="target-fallback" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="m5 17 5-5 3 3 3-4 3 6H5Z"/></svg></div><div class="target-caption">LOC: 45.22° N, 123.98° W · ALT 1,480m · CONCEPT DATA</div></div>
+  </section>
+  <p class="sr-only">All performance and location data on this concept preview is illustrative. The image is provided for visual reference only.</p>
+</main>
+<script>
+const modelPrompts={
+  claude:'Design an autonomous micro-grid system with localized battery storage and biometric access for a high-altitude coastal biosphere research pavilion.',
+  gpt:'Generate a multi-tiered cryptographic perimeter with zero-trust key generation and real-time solar inverter telemetry routing for an oceanic habitat.',
+  gemini:'Synthesize high-frequency power switching state-machines with predictive weather telemetry and quantum-resistant mesh keys.'
+};
+const promptDisplay=document.querySelector('#prompt-display');
+const synthesisStatus=document.querySelector('#synthesis-status');
+const synthesizeButton=document.querySelector('#synthesize');
+let synthTimer;
+document.querySelectorAll('[data-model]').forEach(button=>button.addEventListener('click',()=>{
+  document.querySelectorAll('[data-model]').forEach(option=>option.setAttribute('aria-pressed',String(option===button)));
+  promptDisplay.textContent=modelPrompts[button.dataset.model];
+  synthesisStatus.textContent=`${button.textContent.trim()} selected · concept preview only`;
+}));
+synthesizeButton.addEventListener('click',()=>{
+  clearTimeout(synthTimer);
+  synthesizeButton.disabled=true;
+  synthesizeButton.querySelector('span').textContent='Compiling topology…';
+  synthesisStatus.textContent='Local interface simulation in progress; no prompt was sent.';
+  synthTimer=setTimeout(()=>{
+    synthesizeButton.querySelector('span').textContent='Synthesis complete';
+    synthesisStatus.textContent='Concept preview complete. No AI service was contacted.';
+    synthTimer=setTimeout(()=>{
+      synthesizeButton.disabled=false;
+      synthesizeButton.querySelector('span').textContent='Synthesize Canvas';
+    },1800);
+  },850);
+});
+document.querySelector('.target-image img').addEventListener('error',event=>event.currentTarget.parentElement.classList.add('is-fallback'),{once:true});
+</script>
+</body>
+</html>

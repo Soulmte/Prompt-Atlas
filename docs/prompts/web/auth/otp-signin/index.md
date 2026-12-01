@@ -1,7 +1,8 @@
 ---
-title: 邮箱验证码登录
+title: 邮箱验证码 · 六位 OTP 登录
 description: 六格验证码、粘贴即填充、重发倒计时与错误态。
-category: web-auth
+category: web-auth
+
 kind: [登录, 验证码]
 tags: [登录, 验证码, OTP]
 stack: Tailwind CSS + React
@@ -10,7 +11,7 @@ updated: 2026-11-30
 outline: false
 ---
 
-# 邮箱验证码登录
+# 邮箱验证码 · 六位 OTP 登录
 
 无密码登录的核心不是六个格子，是**粘贴、退格、重发、错误**这四个动作要顺。
 

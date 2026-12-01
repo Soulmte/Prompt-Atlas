@@ -1,7 +1,8 @@
 ---
-title: 卡内分栏登录
+title: 分区卡片 · 双栏登录
 description: 整屏居中一块 70% 宽的大卡，左介绍右表单，和全屏分屏是两种版式。
-category: web-auth
+category: web-auth
+
 kind: [登录]
 tags: [登录, 布局, 卡片]
 stack: Tailwind CSS + React
@@ -10,7 +11,7 @@ updated: 2026-11-30
 outline: false
 ---
 
-# 卡内分栏登录
+# 分区卡片 · 双栏登录
 
 和「分屏登录页」的区别：那个是两栏铺满整个视口，这个是**一块有边界的卡片浮在背景上**，两侧留白。
 

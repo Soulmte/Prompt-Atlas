@@ -5,214 +5,507 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Phone OTP · app preview</title>
 <style>
+  /* ─────────────────────────────────────────────────────────────
+     极简单色手机验证码登录
+     气质：一屏一个重量块——近黑主按钮。其余全部靠字号、字重、
+     1px 发丝线分层；中间大片留白不是没画完，是刻意的呼吸。
+     ───────────────────────────────────────────────────────────── */
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --paper: #fbfbfa;
+    --card: #ffffff;
+    --ink: #171718;
+    --ink-2: #4a4a4e;
+    --muted: #85858b;
+    --faint: #a8a8ae;
+    --line: #e4e4e2;
+    --line-strong: #c9c9c6;
+    --focus: #171718;
+  }
+
   html, body { height: 100%; }
+
   body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-    background: #fbfaf9;
-    color: #1a1a1a;
+    background: var(--paper);
+    color: var(--ink);
     display: flex;
     flex-direction: column;
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
   }
 
-  .status {
+  /* ── 系统状态栏 ── */
+  .statusbar {
+    flex: none;
+    height: 54px;
+    padding: 0 26px 6px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .statusbar__icons { display: flex; align-items: center; gap: 6px; }
+  .statusbar__icons svg { display: block; }
+
+  /* ── 导航行：返回 + 实心工作区入口 ── */
+  .navbar {
+    flex: none;
+    height: 48px;
+    padding: 0 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 22px 4px;
-    font-size: 12px;
-    font-weight: 600;
   }
-
-  .status__right { display: flex; align-items: center; gap: 5px; }
-  .status__right i { display: block; width: 14px; height: 9px; border-radius: 2px; background: #1a1a1a; opacity: 0.85; }
-  .status__right i:nth-child(2) { width: 11px; opacity: 0.6; }
-  .status__right i:nth-child(3) { width: 18px; height: 9px; border-radius: 3px; opacity: 0.9; }
-
-  .back {
-    height: 44px;
-    display: flex;
-    align-items: center;
-    padding: 0 18px;
+  .navbar__back {
+    width: 34px;
+    height: 34px;
+    margin-left: -6px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
   }
-
-  .back span {
-    width: 32px; height: 32px;
-    display: flex; align-items: center; justify-content: center;
-    border-radius: 8px;
-    color: #1a1a1a;
+  .navbar__back svg {
+    width: 19px; height: 19px;
+    fill: none; stroke: currentColor;
+    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
   }
+  /* 屏幕上唯一的第二块实心色，用来平衡主按钮 */
+  .navbar__action {
+    width: 38px;
+    height: 38px;
+    margin-right: -4px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 12px;
+    background: var(--ink);
+    color: #fff;
+    cursor: pointer;
+  }
+  .navbar__action svg { width: 17px; height: 17px; fill: currentColor; }
 
-  .back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-  main {
-    flex: 1;
-    padding: 12px 24px 0;
+  /* ── 主体 ── */
+  .content {
+    flex: none;
     display: flex;
     flex-direction: column;
-    min-height: 0;
+    padding: 16px 26px 0;
   }
 
   h1 {
-    font-size: 26px;
+    flex: none;
+    font-size: 32px;
+    line-height: 1.2;
     font-weight: 700;
     letter-spacing: -0.03em;
-    margin-bottom: 8px;
+    color: var(--ink);
   }
 
-  .sub {
-    font-size: 13px;
+  .lede {
+    flex: none;
+    margin-top: 14px;
+    font-size: 15px;
     line-height: 1.6;
-    color: #737373;
-    margin-bottom: 30px;
+    color: var(--muted);
+    text-wrap: balance;
   }
 
-  label {
+  /* ── 手机号字段 ── */
+  .field { flex: none; margin-top: 30px; }
+
+  .field__label {
     display: block;
-    font-size: 11.5px;
-    color: #a19b90;
-    margin-bottom: 8px;
+    margin-bottom: 9px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
   }
 
-  .phone-field {
+  .phone {
+    display: flex;
+    align-items: center;
+    height: 56px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+    transition: border-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* 错误态：加深边框 + 上浮标签，不引入第二种色相 */
+  .phone.is-error {
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+
+  .phone:focus-within {
+    border-color: var(--focus);
+    box-shadow: 0 0 0 3px rgba(23, 23, 24, 0.1);
+  }
+
+  .phone__prefix {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .phone__prefix svg {
+    width: 12px; height: 12px;
+    fill: none; stroke: var(--faint);
+    stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  .phone__divider {
+    width: 1px;
+    height: 20px;
+    margin: 0 12px;
+    background: var(--line);
+    flex: none;
+  }
+
+  .phone input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: none;
+    background: none;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+  }
+  .phone input::placeholder {
+    color: var(--faint);
+    font-weight: 400;
+    letter-spacing: 0.03em;
+  }
+
+  .phone__clear {
+    width: 22px;
+    height: 22px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: #e7e7e4;
+    color: #9a9a9f;
+    cursor: pointer;
+  }
+  .phone__clear svg {
+    width: 12px; height: 12px;
+    fill: none; stroke: currentColor;
+    stroke-width: 2.4; stroke-linecap: round;
+  }
+  .phone__clear[hidden] { display: none; }
+
+  /* 错误提示：图标与文案同轴居中，位置紧贴字段 */
+  .field__error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 9px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .field__error[hidden] { display: none; }
+  .field__error svg {
+    width: 13px; height: 13px;
+    flex: none;
+    fill: none; stroke: var(--ink);
+    stroke-width: 2.2; stroke-linecap: round;
+  }
+
+  /* ── 主按钮：禁用时是描边幽灵，号码填满才变成唯一的实心块 ── */
+  .submit {
+    flex: none;
+    width: 100%;
+    height: 52px;
+    margin-top: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--faint);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: not-allowed;
+    transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .submit svg {
+    width: 17px; height: 17px;
+    fill: none; stroke: currentColor;
+    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .submit.is-ready {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  /* ── 协议 ── */
+  .terms {
+    flex: none;
     display: flex;
     align-items: center;
     gap: 10px;
-    padding-bottom: 10px;
-    border-bottom: 2px solid #1a1a1a;
+    margin-top: 20px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .terms input {
+    width: 17px;
+    height: 17px;
+    flex: none;
+    margin: 0;
+    accent-color: var(--ink);
+    cursor: pointer;
+  }
+  .terms a {
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
   }
 
-  .country {
-    display: inline-flex;
+  /* 弹性留白：让底部操作自然停在下方，而不是被硬推到屏幕最底 */
+  .tail { flex: 1; min-height: 28px; }
+
+  /* ── 底部：找回入口 + 其他登录方式 ── */
+  .footer {
+    flex: none;
+    padding: 0 26px 6px;
+  }
+  .footer__hint {
+    display: flex;
     align-items: center;
-    gap: 5px;
-    font-size: 20px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: #1a1a1a;
+    justify-content: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--muted);
   }
-
-  .country::after {
-    content: '';
-    width: 1.5px;
-    height: 16px;
-    background: #e3e0da;
-    margin-left: 4px;
-  }
-
-  .phone-field input {
-    flex: 1;
+  .footer__link {
+    padding: 10px 2px;
     border: 0;
     background: none;
-    outline: none;
+    color: var(--ink);
     font-family: inherit;
-    font-size: 20px;
+    font-size: 14px;
     font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
-    color: #1a1a1a;
-    padding: 0;
+    cursor: pointer;
   }
-
-  .phone-field input::placeholder { color: #cfc9bf; font-weight: 500; }
-
-  .error {
-    margin-top: 8px;
-    font-size: 11.5px;
-    color: #b91c1c;
-  }
-
-  .btn {
-    margin-top: 24px;
-    width: 100%;
-    height: 48px;
-    border: 0;
-    border-radius: 12px;
-    background: #e3e0da;
-    color: #a19b90;
-    font-size: 15px;
-    font-weight: 600;
-    font-family: inherit;
-  }
-
-  .btn.ready { background: #141414; color: #fff; }
-
-  .terms {
-    display: flex;
-    gap: 9px;
-    align-items: flex-start;
-    margin-top: 18px;
-    font-size: 11px;
-    line-height: 1.6;
-    color: #8a857c;
-  }
-
-  .terms i {
-    width: 15px; height: 15px;
-    margin-top: 1px;
-    flex: none;
-    border: 1.5px solid #d4cec3;
-    border-radius: 4px;
-  }
-
-  .terms a { color: #1a1a1a; text-decoration: none; }
-
-  .spacer { flex: 1; }
-
-  .alt {
-    padding-bottom: 10px;
+  .footer__label {
+    margin: 12px 0 10px;
     text-align: center;
-    font-size: 13px;
-    color: #6b665d;
+    font-size: 12.5px;
+    color: var(--faint);
   }
-
-  .alt a { color: #1a1a1a; font-weight: 500; text-decoration: none; }
-
-  .home-bar {
-    height: 24px;
-    display: flex; align-items: center; justify-content: center;
+  .footer__providers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
   }
+  .provider {
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 550;
+    cursor: pointer;
+  }
+  .provider svg {
+    width: 19px; height: 19px;
+    flex: none;
+    fill: none; stroke: currentColor;
+    stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .provider--apple svg { fill: currentColor; stroke: none; }
 
-  .home-bar i { width: 116px; height: 4px; border-radius: 999px; background: #1a1a1a; }
+  .homebar {
+    flex: none;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .homebar i {
+    width: 130px; height: 5px;
+    border-radius: 999px;
+    background: var(--ink);
+    opacity: 0.85;
+  }
 </style>
 </head>
 <body>
-  <div class="status">
+  <div class="statusbar">
     <span>9:41</span>
-    <span class="status__right"><i></i><i></i><i></i></span>
-  </div>
-
-  <div class="back">
-    <span aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+    <span class="statusbar__icons" aria-hidden="true">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" width="3" height="12" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.2 5.9 9.1a3 3 0 0 1 4.2 0L8 11.2Zm0-3.6a6 6 0 0 0-4.2 1.7L2.3 7.8a8 8 0 0 1 11.4 0l-1.5 1.5A6 6 0 0 0 8 7.6Zm0-3.5c-2.6 0-5 1-6.8 2.7L-.3 5.3A11.6 11.6 0 0 1 8 2.1c3.2 0 6.1 1.2 8.3 3.2l-1.5 1.5A9.3 9.3 0 0 0 8 4.1Z"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.8" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" fill-opacity=".45"/></svg>
     </span>
   </div>
 
-  <main>
-    <h1>手机号登录</h1>
-    <p class="sub">未注册的号码会自动创建账号，验证码 5 分钟内有效。</p>
+  <div class="navbar">
+    <button class="navbar__back" type="button" aria-label="返回">
+      <svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+    </button>
+    <button class="navbar__action" type="button" aria-label="切换工作区">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>
+    </button>
+  </div>
 
-    <label for="phone">手机号</label>
-    <div class="phone-field">
-      <span class="country">+86</span>
-      <input id="phone" type="tel" value="138 0013" placeholder="请输入手机号" inputmode="numeric">
+  <main class="content">
+    <h1>登录工作区</h1>
+    <p class="lede">使用手机号继续，未注册号码验证后自动建号</p>
+
+    <div class="field">
+      <label class="field__label" for="phone">手机号</label>
+      <div class="phone" id="phoneBox">
+        <span class="phone__prefix">
+          +86
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+        <span class="phone__divider"></span>
+        <input
+          id="phone"
+          type="tel"
+          value="138 0000 0000"
+          placeholder="请输入手机号"
+          inputmode="numeric"
+          autocomplete="tel-national"
+          aria-label="手机号"
+        >
+        <button class="phone__clear" type="button" aria-label="清除号码">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
+        </button>
+      </div>
+      <p class="field__error" id="phoneError" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3.2v.1"/></svg>
+        <span>请输入手机号</span>
+      </p>
     </div>
-    <p class="error">手机号还差 5 位</p>
 
-    <button class="btn" type="button">获取验证码</button>
+    <button class="submit is-ready" type="button">
+      <span class="submit__label">获取验证码</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+    </button>
 
     <label class="terms">
-      <i aria-hidden="true"></i>
+      <input type="checkbox">
       <span>已阅读并同意 <a href="#">服务条款</a> 与 <a href="#">隐私政策</a></span>
     </label>
-
-    <div class="spacer"></div>
-
-    <p class="alt">收不到验证码？<a href="#">用密码登录</a></p>
   </main>
 
-  <div class="home-bar"><i></i></div>
+  <div class="tail"></div>
+
+  <div class="footer">
+    <p class="footer__hint">
+      <span>收不到验证码？</span>
+      <button class="footer__link" type="button">用密码登录</button>
+    </p>
+    <p class="footer__label">其他登录方式</p>
+    <div class="footer__providers">
+      <button class="provider provider--apple" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+        <span>Apple 登录</span>
+      </button>
+      <button class="provider" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.6" r="3.9"/><path d="M12 11.5V21M12 16.4h3.7M12 19.6h2.7"/></svg>
+        <span>企业 SSO</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="homebar" aria-hidden="true"><i></i></div>
+
+  <script>
+    const phone = document.querySelector('#phone')
+    const phoneBox = document.querySelector('#phoneBox')
+    const clearBtn = document.querySelector('.phone__clear')
+    const submit = document.querySelector('.submit')
+    const submitLabel = document.querySelector('.submit__label')
+    const error = document.querySelector('#phoneError')
+    const errorText = error.querySelector('span')
+
+    const digits = () => phone.value.replace(/\D/g, '')
+
+    const sync = () => {
+      const count = digits().length
+      const ready = count === 11
+      submit.classList.toggle('is-ready', ready)
+      submit.disabled = !ready
+      clearBtn.hidden = count === 0
+      phoneBox.classList.remove('is-error')
+      if (ready) error.hidden = true
+    }
+
+    phone.addEventListener('input', () => {
+      sync()
+      if (!error.hidden && digits().length === 11) error.hidden = true
+    })
+
+    phone.addEventListener('blur', () => {
+      const count = digits().length
+      if (count === 11) return
+      errorText.textContent = count === 0 ? '请输入手机号' : `还差 ${11 - count} 位数字`
+      error.hidden = false
+      phoneBox.classList.add('is-error')
+    })
+
+    clearBtn.addEventListener('click', () => {
+      phone.value = ''
+      error.hidden = true
+      phoneBox.classList.remove('is-error')
+      sync()
+      phone.focus()
+    })
+
+    let restoreTimer
+    submit.addEventListener('click', () => {
+      if (!submit.classList.contains('is-ready')) return
+      submitLabel.textContent = '已发送验证码'
+      phone.blur()
+      clearTimeout(restoreTimer)
+      restoreTimer = setTimeout(() => { submitLabel.textContent = '获取验证码' }, 1800)
+    })
+
+    sync()
+  </script>
+  <script src="../../../app-preview-simulator.js"></script>
 </body>
 </html>

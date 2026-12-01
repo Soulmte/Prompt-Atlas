@@ -1,7 +1,8 @@
 ---
-title: 玻璃拟态登录
+title: 暗色玻璃 · 登录卡片
 description: 深色底 + 双光斑，中间一块毛玻璃卡片。
-category: web-auth
+category: web-auth
+
 kind: [登录]
 tags: [登录, 玻璃拟态, 深色]
 stack: Tailwind CSS + React
@@ -9,7 +10,7 @@ updated: 2026-11-30
 outline: false
 ---
 
-# 玻璃拟态登录
+# 暗色玻璃 · 登录卡片
 
 全屏暗色，两个大范围光斑从角落渗出来，中间一块真正会模糊背景的玻璃卡片。
 

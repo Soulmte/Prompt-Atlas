@@ -1,5 +1,5 @@
 ---
-title: 居中注册卡片
+title: 居中注册卡片 · 双 OAuth
 description: 单卡片、双 OAuth、条款勾选放在按钮上方，移动端不用改布局。
 category: web-auth
 kind: [注册]
@@ -9,7 +9,7 @@ updated: 2026-11-30
 outline: false
 ---
 
-# 居中注册卡片
+# 居中注册卡片 · 双 OAuth
 
 和分屏版不同，这个版本把视觉重心全部收在一张卡上，适合没有品牌图可用、或者需要嵌入弹窗的场景。
 

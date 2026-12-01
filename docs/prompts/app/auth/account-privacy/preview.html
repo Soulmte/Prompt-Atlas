@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account sign-in · generic app preview</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --screen: #f4f4f8;
+    --surface: #ffffff;
+    --ink: #17171b;
+    --secondary: #4b4b55;
+    --muted: #7e7e89;
+    --faint: #a5a5af;
+    --line: #e2e2e8;
+    --link: #1769e8;
+    --focus: #695cff;
+  }
+  html, body { width: 100%; height: 100%; }
+  body {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--ink);
+    background: var(--screen);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .statusbar {
+    flex: none;
+    height: 54px;
+    padding: 0 24px 6px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 650;
+  }
+  .status-icons { display: flex; align-items: center; gap: 6px; }
+  .status-icons svg { display: block; }
+  .nav {
+    flex: none;
+    height: 48px;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(23,23,27,.04);
+  }
+  .nav button {
+    min-width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 0;
+    color: var(--link);
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .nav button:last-child { justify-content: flex-end; }
+  .nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .nav button:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .content {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 30px 22px 0;
+  }
+  .flow {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .identity-mark {
+    width: 78px;
+    height: 78px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 18px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    color: var(--ink);
+    background: var(--surface);
+    box-shadow: 0 8px 24px rgba(25,25,45,.07);
+  }
+  .identity-mark svg { width: 38px; height: 38px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  h1 {
+    text-align: center;
+    font-size: 27px;
+    line-height: 1.24;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+  .lede {
+    max-width: 320px;
+    margin: 10px auto 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+  }
+  .biometric {
+    width: 100%;
+    min-height: 82px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-top: 30px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    color: var(--ink);
+    background: var(--surface);
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(25,25,45,.025);
+  }
+  .bio-icon {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    color: #1769e8;
+    background: #eaf2ff;
+  }
+  .bio-icon svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .bio-copy { flex: 1; min-width: 0; }
+  .bio-copy strong { display: block; font-size: 14px; font-weight: 650; }
+  .bio-copy small { display: block; margin-top: 4px; color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+  .bio-arrow { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--faint); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .fields {
+    width: 100%;
+    overflow: hidden;
+    margin-top: 18px;
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    background: var(--surface);
+    box-shadow: 0 2px 6px rgba(25,25,45,.025);
+  }
+  .field-row {
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 14px;
+  }
+  .field-row + .field-row { border-top: 1px solid var(--line); }
+  .field-row label { flex: none; width: 72px; color: var(--secondary); font-size: 13px; }
+  .field-row input {
+    flex: 1;
+    min-width: 0;
+    height: 52px;
+    border: 0;
+    outline: 0;
+    color: var(--ink);
+    background: transparent;
+    font-family: inherit;
+    font-size: 14px;
+  }
+  .field-row input::placeholder { color: var(--faint); }
+  .field-row input:focus-visible { outline: 0; }
+  .field-row:focus-within { box-shadow: inset 0 0 0 1.5px rgba(105,92,255,.45); }
+  .field-action {
+    width: 36px;
+    height: 44px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border: 0;
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+  }
+  .field-action svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .submit {
+    width: 100%;
+    min-height: 54px;
+    margin-top: 18px;
+    border: 0;
+    border-radius: 999px;
+    color: #fff;
+    background: #17171b;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 650;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(23,23,27,.16);
+    transition: transform 140ms ease-out, opacity 140ms ease-out;
+  }
+  .submit:active { transform: scale(.99); opacity: .88; }
+  .links {
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    margin-top: 14px;
+  }
+  .links button {
+    min-height: 36px;
+    padding: 0 8px;
+    border: 0;
+    color: var(--link);
+    background: transparent;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .tail { flex: 1; min-height: 12px; }
+  .privacy {
+    width: 100%;
+    flex: none;
+    padding: 8px 10px 12px;
+    text-align: center;
+  }
+  .privacy__icon { width: 24px; height: 24px; margin: 0 auto 8px; color: #3c3c43; }
+  .privacy__icon svg { width: 100%; height: 100%; fill: currentColor; }
+  .privacy strong { display: block; font-size: 12px; font-weight: 650; }
+  .privacy p { max-width: 300px; margin: 6px auto 0; color: var(--muted); font-size: 10.5px; line-height: 1.5; }
+  .privacy a { display: inline-block; margin-top: 5px; color: var(--link); font-size: 11px; text-decoration: none; }
+  .homebar { flex: none; height: 30px; display: grid; place-items: center; }
+  .homebar i { width: 130px; height: 5px; border-radius: 999px; background: var(--ink); opacity: .85; }
+  .toast {
+    position: fixed;
+    z-index: 5;
+    left: 50%;
+    bottom: 56px;
+    transform: translate(-50%, 8px);
+    opacity: 0;
+    max-width: calc(100% - 40px);
+    padding: 9px 14px;
+    border-radius: 999px;
+    color: #fff;
+    background: #28282b;
+    font-size: 12px;
+    text-align: center;
+    pointer-events: none;
+    transition: opacity 160ms ease-out, transform 160ms ease-out;
+  }
+  .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+  /* Match the supplied reference geometry without external font dependencies. */
+  :root { --screen:#f2f2f7; --ink:#1c1c1e; --secondary:#1c1c1e; --muted:#86868b; --faint:#8e8e93; --line:rgba(60,60,67,.12); --link:#007aff; --focus:#007aff; }
+  .statusbar { height:44px; padding:0 24px; align-items:center; font-size:14px; font-weight:600; }
+  .nav { padding:0 16px; border-bottom:1px solid rgba(0,0,0,.05); }
+  .nav button { font-size:17px; font-weight:400; }
+  .nav button:last-child { min-width:44px; }
+  .content { width:100%; max-width:375px; margin-inline:auto; padding:24px 16px 0; overflow-y:auto; }
+  .flow { width:100%; flex:none; min-height:auto; align-items:center; }
+  .biometric, .fields, .submit, .links { width:100%; }
+  .identity-mark { width:64px; height:64px; margin:0 auto 16px; border-radius:18px; border-color:rgba(0,0,0,.04); box-shadow:0 4px 16px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04); }
+  .identity-mark svg { width:32px; height:32px; }
+  h1 { font-size:26px; line-height:1.25; letter-spacing:-.02em; color:#111; }
+  .lede { max-width:300px; margin:8px auto 0; font-size:14px; line-height:1.625; }
+  .biometric { min-height:72px; margin-top:28px; padding:14px; gap:12px; border-radius:14px; box-shadow:0 1px 3px rgba(0,0,0,.03); }
+  .bio-icon { width:40px; height:40px; border-radius:10px; background:rgba(0,122,255,.1); color:#007aff; }
+  .bio-icon svg { width:24px; height:24px; }
+  .bio-copy strong { font-size:15px; font-weight:600; letter-spacing:-.02em; }
+  .bio-copy small { margin-top:2px; font-size:12px; line-height:1.4; }
+  .bio-arrow { width:19px; height:19px; color:#c7c7cc; }
+  .fields { flex:none; margin-top:20px; border-radius:14px; box-shadow:0 1px 3px rgba(0,0,0,.02); }
+  .field-row { position:relative; min-height:48px; gap:0; padding:0 16px; }
+  .field-row + .field-row { border-top:0; }
+  .field-row + .field-row::before { content:''; position:absolute; top:0; left:16px; right:0; height:.5px; background:rgba(60,60,67,.18); }
+  .field-row label { width:84px; font-size:15px; font-weight:400; }
+  .field-row input { height:48px; font-size:15px; }
+  .field-action { width:28px; height:44px; }
+  .submit { flex:none; min-height:50px; margin-top:24px; background:#000; font-size:16px; font-weight:500; box-shadow:0 2px 8px rgba(0,0,0,.12); display:flex; align-items:center; justify-content:center; gap:6px; }
+  .submit svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; }
+  .links { gap:0; margin-top:16px; }
+  .links button { min-height:36px; font-size:14px; }
+  .tail { display:none; }
+  .privacy { margin-top:auto; padding:22px 16px 12px; }
+  .privacy__icon { width:28px; height:28px; margin-bottom:8px; color:#1c1c1e; }
+  .privacy p { font-size:11px; line-height:15px; margin-top:4px; }
+  .privacy a { margin-top:2px; font-size:11px; }
+  .homebar { height:30px; }
+  .homebar i { width:144px; height:5px; background:#111; opacity:.8; }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; } }
+</style>
+</head>
+<body>
+  <div class="statusbar">
+    <span>9:41</span>
+    <span class="status-icons" aria-hidden="true">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" width="3" height="12" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.2 5.9 9.1a3 3 0 0 1 4.2 0L8 11.2Zm0-3.6a6 6 0 0 0-4.2 1.7L2.3 7.8a8 8 0 0 1 11.4 0l-1.5 1.5A6 6 0 0 0 8 7.6Z"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.8" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" fill-opacity=".45"/></svg>
+    </span>
+  </div>
+  <nav class="nav">
+    <button type="button" data-action="返回上一页"><span>取消</span></button>
+    <button type="button" data-action="帮助" aria-label="帮助"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .4c0 1.8-2.5 2-2.5 3.6M12 16.5h.01"/></svg></button>
+  </nav>
+  <main class="content">
+    <div class="flow">
+      <div class="identity-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48"><path d="M24 5.5 39 11v11.2c0 9.1-5.9 16.4-15 20.3C14.9 38.6 9 31.3 9 22.2V11l15-5.5Z"/><path d="M16.5 19.5a7.5 7.5 0 1 1 15 0"/><path d="M13.8 33c2.4-4.2 6.1-6.3 10.2-6.3s7.8 2.1 10.2 6.3"/></svg>
+      </div>
+      <h1>登录账号</h1>
+      <p class="lede">输入账号信息以安全访问你的个人空间与服务</p>
+      <button class="biometric" type="button" data-action="生物识别">
+        <span class="bio-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 3.5H6.5a3 3 0 0 0-3 3V8M16 3.5h1.5a3 3 0 0 1 3 3V8M3.5 16v1.5a3 3 0 0 0 3 3H8M16 20.5h1.5a3 3 0 0 0 3-3V16"/><path d="M9 10.2v.1M15 10.2v.1M9 15c1.8 1.4 4.2 1.4 6 0"/><path d="M12 7.5c-2.7 0-4.5 1.7-4.5 4.3M12 7.5c2.7 0 4.5 1.7 4.5 4.3"/></svg></span>
+        <span class="bio-copy"><strong>通过面容识别快速授权</strong><small>轻触以使用设备支持的安全验证</small></span>
+        <svg class="bio-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <form class="fields" novalidate>
+        <div class="field-row">
+          <label for="account">账号</label>
+          <input id="account" name="account" type="text" placeholder="邮箱或用户名" autocomplete="off" value="demo@example.com" readonly>
+          <button class="field-action" type="button" aria-label="清除账号" data-clear="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></button>
+        </div>
+        <div class="field-row">
+          <label for="password">密码</label>
+          <input id="password" name="password" type="password" placeholder="请输入密码" autocomplete="off" value="ExampleOnly99" readonly>
+          <button class="field-action" type="button" aria-label="显示密码" data-toggle-password><svg viewBox="0 0 24 24"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+        </div>
+      </form>
+      <button class="submit" type="button" >继续<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+      <div class="links">
+        <button type="button" data-action="找回账号或密码">忘记账号或密码？</button>
+        <button type="button" data-action="创建账号">创建新账号</button>
+      </div>
+      <div class="tail"></div>
+    </div>
+    <section class="privacy" aria-label="账号与隐私说明">
+      <div class="privacy__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 21 6v6.3c0 5.3-3.5 8.9-9 11.2-5.5-2.3-9-5.9-9-11.2V6l9-3.5Zm0 4-5.5 2v3.8c0 3.5 2.1 6.2 5.5 7.9 3.4-1.7 5.5-4.4 5.5-7.9V8.5L12 6.5Z"/></svg></div>
+      <strong>账号与隐私</strong>
+      <p>账号信息仅用于登录本服务。此预览不会保存或发送你输入的内容。</p>
+      <a href="#" data-action="了解隐私保护">了解隐私保护</a>
+    </section>
+  </main>
+  <div class="homebar" aria-hidden="true"><i></i></div>
+  <div class="toast" role="status" aria-live="polite"></div>
+  <script>
+    const toast = document.querySelector('.toast');
+    let timer;
+    const showToast = (message) => {
+      toast.textContent = message;
+      toast.classList.add('is-visible');
+      clearTimeout(timer);
+      timer = setTimeout(() => toast.classList.remove('is-visible'), 1600);
+    };
+    document.querySelectorAll('[data-action]').forEach((button) => {
+      button.addEventListener('click', () => showToast(`${button.dataset.action} · 概念预览`));
+    });
+    document.querySelectorAll('[data-clear]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.clear);
+        input.value = '';
+        input.focus();
+      });
+    });
+    document.querySelector('[data-toggle-password]').addEventListener('click', (event) => {
+      const input = document.querySelector('#password');
+      const visible = input.type === 'password';
+      input.type = visible ? 'text' : 'password';
+      event.currentTarget.setAttribute('aria-label', visible ? '隐藏密码' : '显示密码');
+    });
+    document.querySelector('.submit').addEventListener('click', () => {
+      const account = document.querySelector('#account').value.trim();
+      const password = document.querySelector('#password').value;
+      if (!account || !password) {
+        showToast('请填写账号和密码');
+        return;
+      }
+      showToast('概念预览不会发送账号信息');
+    });
+    document.querySelector('.fields').addEventListener('submit', (event) => event.preventDefault());
+  </script>
+
+  <script src="../../../app-preview-simulator.js"></script>
+</body>
+</html>

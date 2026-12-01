@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { withBase } from 'vitepress'
+import PhoneSimulator from './PhoneSimulator.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -17,6 +18,11 @@ const props = withDefaults(
 )
 
 const url = computed(() => withBase(props.src))
+
+/** Desktop previews use the requested height; the phone simulator owns its own aspect ratio. */
+const stageStyle = computed(() =>
+  props.device === 'mobile' ? undefined : { height: `${props.height}px` }
+)
 </script>
 
 <template>
@@ -27,13 +33,14 @@ const url = computed(() => withBase(props.src))
       <a class="pa-preview__open" :href="url" target="_blank" rel="noopener">新窗口打开</a>
     </div>
 
-    <div class="pa-preview__stage" :style="{ height: `${height}px` }">
-      <div v-if="device === 'mobile'" class="pa-phone">
-        <div class="pa-phone__notch" aria-hidden="true"></div>
-        <iframe :src="url" :title="label" loading="lazy" scrolling="no" />
-      </div>
-
-      <iframe v-else :src="url" :title="label" loading="lazy" scrolling="no" />
+    <PhoneSimulator
+      v-if="device === 'mobile'"
+      :src="src"
+      :title="label"
+      mode="detail"
+    />
+    <div v-else class="pa-preview__stage" :style="stageStyle">
+      <iframe :src="url" :title="label" loading="lazy" scrolling="no" />
     </div>
 
     <figcaption v-if="$slots.default" class="pa-preview__caption">

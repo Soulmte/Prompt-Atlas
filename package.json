@@ -8,7 +8,9 @@
     "gen": "node scripts/gen-data.mjs",
     "dev": "npm run gen && vitepress dev docs",
     "build": "npm run gen && vitepress build docs && pagefind --site docs/.vitepress/dist",
-    "preview": "vitepress preview docs"
+    "preview": "vitepress preview docs",
+    "clean": "node scripts/clean.mjs",
+    "test": "npm run build && node --test \"scripts/*.test.mjs\""
   },
   "devDependencies": {
     "gray-matter": "^4.0.3",

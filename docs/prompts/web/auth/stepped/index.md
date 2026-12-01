@@ -1,7 +1,8 @@
 ---
-title: 两步入场登录
+title: 渐进式流程 · 两步登录
 description: 先输邮箱，卡片横向滑到密码步，不用填第二次邮箱。
-category: web-auth
+category: web-auth
+
 kind: [登录, 动态]
 tags: [登录, 分步, 动效]
 stack: Tailwind CSS + React
@@ -9,7 +10,7 @@ updated: 2026-11-30
 outline: false
 ---
 
-# 两步入场登录
+# 渐进式流程 · 两步登录
 
 首屏只有一个字段。输入邮箱回车，卡片横向滑到第二步，邮箱变成一个可修改的 chip。
 

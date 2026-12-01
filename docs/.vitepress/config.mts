@@ -64,15 +64,18 @@ const promptSidebar = (categoryKey?: string) => {
   if (categoryKey) {
     const category = index.categories.find((item) => item.key === categoryKey)
     if (!category) return base
+
+    // 样例按“风格 · 用途”命名，侧边栏需要能一眼区分“总览行”和“具体样例行”：
+    // 总览行链接追加 #all，配合 CSS 用更轻的字号与箭头区分，并在其下加一条分隔线。
+    const samples = index.prompts.filter((prompt) => prompt.category === categoryKey)
+
     return [
       ...base,
       {
-        text: category.name,
+        text: `${category.name} · ${samples.length}`,
         items: [
-          { text: `全部 ${category.name}`, link: category.path },
-          ...index.prompts
-            .filter((prompt) => prompt.category === categoryKey)
-            .map((prompt) => ({ text: prompt.title, link: prompt.path }))
+          { text: `全部 ${category.name}`, link: `${category.path}#all` },
+          ...samples.map((prompt) => ({ text: prompt.title, link: prompt.path }))
         ]
       }
     ]
@@ -84,7 +87,7 @@ const promptSidebar = (categoryKey?: string) => {
       text: group,
       items: index.categories
         .filter((item) => item.group === group)
-        .map((item) => ({ text: item.name, link: item.path }))
+        .map((item) => ({ text: `${item.name} · ${item.count ?? 0}`, link: item.path }))
     }))
   ]
 }

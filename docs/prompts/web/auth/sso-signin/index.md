@@ -1,7 +1,8 @@
 ---
-title: 企业 SSO 登录
+title: 企业域名识别 · SSO 登录
 description: 输入工作邮箱后识别域名，提示将跳转到身份提供商。
-category: web-auth
+category: web-auth
+
 kind: [登录, SSO]
 tags: [登录, SSO, 企业版]
 stack: Tailwind CSS + React
@@ -9,7 +10,7 @@ updated: 2026-11-30
 outline: false
 ---
 
-# 企业 SSO 登录
+# 企业域名识别 · SSO 登录
 
 企业客户的登录页只做一件事：**在跳转之前，让用户确信自己输对了邮箱、会被送到正确的地方。**
 

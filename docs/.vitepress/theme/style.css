@@ -131,9 +131,58 @@ body {
   background: var(--pa-paper);
 }
 
+/* 侧边栏：分组标题（带数量）与样例行的层级 */
+.VPSidebarItem.level-0 > .item > .text {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--pa-ink);
+}
+
+.VPSidebarItem.level-1 .item > .link .text {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--pa-muted);
+  text-wrap: pretty;
+  transition: color 0.15s ease;
+}
+
+.VPSidebarItem.level-1 .item > .link {
+  border-radius: 6px;
+  transition: background-color 0.15s ease;
+}
+
+.VPSidebarItem.level-1 .item > .link:hover {
+  background: var(--pa-soft);
+}
+
+.VPSidebarItem.level-1 .item > .link:hover .text {
+  color: var(--pa-ink);
+}
+
+/* “全部 X”总览行：比样例行更轻，带箭头，并用分隔线与样例列表分开 */
+.VPSidebarItem.level-1 .item > .link[href$='#all'] .text {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--pa-muted);
+}
+
+.VPSidebarItem.level-1 .item > .link[href$='#all'] .text::after {
+  content: ' →';
+  color: var(--pa-muted);
+}
+
+.VPSidebarItem.level-1:has(> .item > .link[href$='#all']) {
+  padding-bottom: 9px;
+  margin-bottom: 7px;
+  border-bottom: 1px solid var(--pa-line);
+}
+
 /* 侧边栏当前项 */
 .VPSidebarItem.is-active > .item .link > .text {
   color: var(--pa-accent);
+  font-weight: 600;
 }
 
 /* ── 通用控件 ───────────────────────────────────────────── */

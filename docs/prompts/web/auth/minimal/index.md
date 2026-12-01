@@ -1,7 +1,8 @@
 ---
-title: 极简无卡登录
+title: 极简留白 · 无卡登录
 description: 不要卡片、不要边框，表单直接落在页面留白里。
-category: web-auth
+category: web-auth
+
 kind: [登录]
 tags: [登录, 极简, 布局]
 stack: Tailwind CSS + React
@@ -9,7 +10,7 @@ updated: 2026-11-30
 outline: false
 ---
 
-# 极简无卡登录
+# 极简留白 · 无卡登录
 
 另一种极端：**没有卡片、没有边框、没有阴影**，整页只有一块表单和大量留白。
 

@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Split stage drawer sign-in · app preview</title>
+<style>
+  /* ─────────────────────────────────────────────────────────────
+     上下分屏 · 浮动抽屉式登录
+     气质：上面是展览的海报，下面是随手抽出的抽屉。
+     重色只有一处（赤陶红主操作），层级靠白卡、灰面与留白分层。
+     抽屉圆角上浮 28px，是整个版式的关键词——不要改成整块平铺。
+     ───────────────────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --paper: #fcf9f8;
+    --sheet: #ffffff;
+    --ink: #1c1b1b;
+    --ink-2: #58413d;
+    --tertiary: #625b51;
+    --primary: #a83223;
+    --primary-soft: #c94a38;
+    --secondary: #835245;
+    --sunken: #f6f3f2;
+    --sunken-mid: #f0eded;
+    --sunken-high: #eae7e7;
+    --sunken-highest: #e5e2e1;
+    --badge: #ffdad2;
+    --badge-ink: #331108;
+    --line: #e5e2e1;
+    --serif: Georgia, 'Songti SC', 'STSong', 'SimSun', 'Noto Serif CJK SC', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
+
+  html, body { width: 100%; height: 100%; }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--ink);
+    background: var(--paper);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ───────────────── 上半屏：品牌舞台 ───────────────── */
+  .stage {
+    position: relative;
+    flex: none;
+    height: 320px;
+    padding: 0 20px 44px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    /* 照片取不到时的兜底：暖陶色 + 一束晨光 */
+    background:
+      radial-gradient(110% 80% at 82% 6%, rgba(255, 248, 232, .95) 0%, rgba(255, 233, 206, 0) 58%),
+      linear-gradient(158deg, #efe0cd 0%, #dcc0a6 44%, #b3886d 100%);
+  }
+  .stage__photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    /* 这张素材是“上半照片 + 下半登录卡”的合成图，
+       用 object-position 裁到上半，只取工作室照片部分 */
+    object-fit: cover;
+    object-position: 50% 0%;
+    opacity: .85;
+    transform: scale(1.06);
+    transform-origin: 50% 0;
+  }
+  /* 顶部留一层很淡的纸色洗，保证导航与状态栏的深字可读 */
+  .stage__wash-top {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 46%;
+    background: linear-gradient(to bottom, rgba(252, 249, 248, .82) 0%, rgba(252, 249, 248, .3) 46%, rgba(252, 249, 248, 0) 100%);
+  }
+  /* 底部把照片化进纸色，和抽屉的白接上 */
+  .stage__wash-bottom {
+    position: absolute;
+    inset: auto 0 0;
+    height: 62%;
+    background: linear-gradient(to top, rgba(252, 249, 248, .98) 0%, rgba(252, 249, 248, .72) 16%, rgba(252, 249, 248, 0) 56%);
+  }
+
+  .statusbar {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    height: 50px;
+    margin: 0 -20px;
+    padding: 0 22px 4px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .statusbar__icons { display: flex; align-items: center; gap: 6px; }
+  .statusbar__icons svg { display: block; }
+
+  .stage__nav {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .vol {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .8);
+    box-shadow: 0 1px 2px rgba(60, 45, 38, .06);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .vol__dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--primary);
+    animation: pulse 2.6s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1 } 50% { opacity: .3 } }
+
+  .stage__lang {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .8);
+    color: var(--ink-2);
+    box-shadow: 0 1px 2px rgba(60, 45, 38, .06);
+    cursor: pointer;
+  }
+  .stage__lang svg {
+    width: 17px; height: 17px;
+    fill: none; stroke: currentColor;
+    stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  .stage__copy {
+    position: relative;
+    z-index: 1;
+    margin-top: auto;
+  }
+  .stage__poem {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 28px;
+    line-height: 1.28;
+    letter-spacing: -.01em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .presence {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 11px 5px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .9);
+    box-shadow: 0 1px 2px rgba(60, 45, 38, .06);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .presence__faces { display: flex; }
+  .presence__faces i {
+    width: 16px;
+    height: 16px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 9px;
+    font-style: normal;
+    font-weight: 700;
+    box-shadow: 0 0 0 1.5px #fff;
+  }
+  .presence__faces i + i { margin-left: -4px; }
+  .presence__faces i:nth-child(1) { background: #ffdad4; color: #410100; }
+  .presence__faces i:nth-child(2) { background: #ffdad2; color: #331108; }
+  .presence__faces i:nth-child(3) { background: #ebe1d4; color: #1f1b13; }
+
+  /* ───────────────── 下半屏：浮动抽屉 ───────────────── */
+  .sheet {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    min-height: 0;
+    margin-top: -28px;
+    padding: 10px 20px 6px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 36px 36px 0 0;
+    background: var(--sheet);
+    box-shadow: 0 -16px 36px -6px rgba(90, 74, 62, .14), 0 -4px 12px rgba(90, 74, 62, .06);
+  }
+
+  .handle {
+    flex: none;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 6px;
+  }
+  .handle i {
+    width: 40px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--sunken-highest);
+  }
+
+  .sheet__head {
+    flex: none;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .sheet__head h1 {
+    font-size: 22px;
+    line-height: 1.28;
+    font-weight: 600;
+    letter-spacing: -.02em;
+    color: var(--ink);
+  }
+  .sheet__head p {
+    margin-top: 3px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .guest {
+    flex: none;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--primary);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* 一号直达卡片 */
+  .quick {
+    flex: none;
+    padding: 14px;
+    border-radius: 16px;
+    background: var(--sunken);
+  }
+  .quick__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .quick__icon {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #ffdad4;
+    color: var(--primary);
+  }
+  .quick__icon svg {
+    width: 16px; height: 16px;
+    fill: none; stroke: currentColor;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .quick__meta { flex: 1; min-width: 0; }
+  .quick__provider { display: flex; align-items: center; gap: 6px; }
+  .quick__provider b {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .quick__provider em {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--sunken-mid);
+    color: var(--ink-2);
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 600;
+  }
+  .quick__number {
+    display: block;
+    margin-top: 2px;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: .04em;
+    color: var(--ink);
+  }
+  .quick__swap {
+    flex: none;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .quick__cta {
+    width: 100%;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--primary);
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    cursor: pointer;
+    box-shadow: 0 8px 18px -10px rgba(168, 50, 35, .85);
+    transition: background-color 150ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .quick__cta:active { transform: scale(.99); }
+  .quick__cta:disabled { cursor: default; }
+  .quick__cta svg {
+    width: 18px; height: 18px;
+    flex: none;
+    fill: currentColor;
+  }
+  .quick__spinner {
+    display: none;
+    width: 16px;
+    height: 16px;
+    flex: none;
+    border: 2px solid rgba(255, 255, 255, .38);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .85s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg) } }
+  .quick__cta.is-busy svg { display: none; }
+  .quick__cta.is-busy .quick__spinner { display: block; }
+
+  /* 三档模式切换 */
+  .tabs {
+    flex: none;
+    margin-top: 14px;
+    padding: 4px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    border-radius: 12px;
+    background: var(--sunken-mid);
+  }
+  .tab {
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  }
+  .tab svg {
+    width: 15px; height: 15px;
+    flex: none;
+    fill: none; stroke: currentColor;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .tab[aria-selected="true"] {
+    background: var(--sheet);
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(60, 45, 38, .1);
+  }
+  .tab[aria-selected="true"] svg { stroke: var(--primary); }
+
+  /* 手记式分隔 */
+  .rule {
+    flex: none;
+    position: relative;
+    margin: 16px 0 4px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+  }
+  .rule::before {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--sunken-highest);
+  }
+  .rule span {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0 12px;
+    background: var(--sheet);
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 13px;
+    letter-spacing: .04em;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  /* 通行钥匙坞 */
+  .dock {
+    flex: none;
+    margin-top: 12px;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    border-radius: 16px;
+    background: var(--sunken);
+  }
+  .dock__item {
+    flex: 1;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 0;
+    border-radius: 11px;
+    background: none;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+  .dock__item:active { background: var(--sunken-mid); }
+  .dock__item svg {
+    width: 17px; height: 17px;
+    flex: none;
+  }
+  .dock__item svg.stroke {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .dock__sep {
+    width: 1px;
+    height: 18px;
+    flex: none;
+    background: #e0bfba;
+  }
+
+  /* 协议 */
+  .consent {
+    flex: none;
+    margin-top: auto;
+    padding-top: 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .consent input {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    margin: 1px 0 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  .consent p {
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .consent a {
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-thickness: 1px;
+  }
+
+  .homebar {
+    flex: none;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .homebar i {
+    width: 130px; height: 5px;
+    border-radius: 999px;
+    background: var(--ink);
+    opacity: .8;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <section class="stage">
+    <img
+      class="stage__photo"
+      src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLSQ4r_Mx0hajfHYUSL5ToZHeai6_Xmw2MKuZWKEryO7_jcR_sUxkCyK6a9DkpQkU5JgdVNqSdXRBeF55mD53Q9FA9bmn7NWtGua0YuAHaCc0nFx-NkVp_igBIj9eU-QKNccesX1VrwSAupZo4lfpI_CTNwwK53YyL0cdV3FZEy48RSZ02DcpOUA5SF7NpgcvLaYJgASruF9pt3qCN1LMgCyeuUdp5IsA5gr7Yl5Ky"
+      alt="晨光下的陶艺工作室：原木工作台、赤陶器皿与亚麻布帘"
+      decoding="async"
+      onerror="this.remove()"
+    >
+    <span class="stage__wash-top" aria-hidden="true"></span>
+    <span class="stage__wash-bottom" aria-hidden="true"></span>
+
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="statusbar__icons" aria-hidden="true">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" width="3" height="12" rx="1"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.2 5.9 9.1a3 3 0 0 1 4.2 0L8 11.2Zm0-3.6a6 6 0 0 0-4.2 1.7L2.3 7.8a8 8 0 0 1 11.4 0l-1.5 1.5A6 6 0 0 0 8 7.6Z"/></svg>
+        <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.8" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" fill-opacity=".45"/></svg>
+      </span>
+    </div>
+
+    <div class="stage__nav">
+      <span class="vol"><i class="vol__dot" aria-hidden="true"></i>VOL. 05 / 晨光特别篇</span>
+      <button class="stage__lang" type="button" aria-label="语言与帮助">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4a13.4 13.4 0 0 1 0 17.2M12 3.4a13.4 13.4 0 0 0 0 17.2"/></svg>
+      </button>
+    </div>
+
+    <div class="stage__copy">
+      <p class="stage__poem">灵感与日序的生活策展</p>
+      <span class="presence">
+        <span class="presence__faces" aria-hidden="true"><i>L</i><i>M</i><i>K</i></span>
+        <span>今日 14,209 位旅人在此记录</span>
+      </span>
+    </div>
+  </section>
+
+  <section class="sheet">
+    <div class="handle" aria-hidden="true"><i></i></div>
+
+    <div class="sheet__head">
+      <div>
+        <h1>即刻进入空间</h1>
+        <p>轻触开始，或滑动切换身份</p>
+      </div>
+      <button class="guest" type="button">探索访客态</button>
+    </div>
+
+    <div class="quick">
+      <div class="quick__row">
+        <span class="quick__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="7" y="2.6" width="10" height="18.8" rx="2.6"/><path d="M10.8 18.4h2.4"/></svg>
+        </span>
+        <span class="quick__meta">
+          <span class="quick__provider"><b>中国联通提供认证</b><em>免密</em></span>
+          <span class="quick__number">+86 188 ···· 8820</span>
+        </span>
+        <button class="quick__swap" type="button">换号</button>
+      </div>
+      <button class="quick__cta" id="quickLogin" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 2.6 6.2 13.4h4.6L10 21.4l7.2-10.8h-4.6Z"/></svg>
+        <span class="quick__spinner" aria-hidden="true"></span>
+        <span class="quick__label">一键安全授权登录</span>
+      </button>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="进入方式">
+      <button class="tab" type="button" role="tab" aria-selected="true" aria-pressed="true" data-mode="sms">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 5.2h14.8a1.9 1.9 0 0 1 1.9 1.9v7.2a1.9 1.9 0 0 1-1.9 1.9H9.4L5 20v-3.8h-.4a1.9 1.9 0 0 1-1.9-1.9V7.1a1.9 1.9 0 0 1 1.9-1.9Z"/><path d="M8 9.4h8M8 12.4h5"/></svg>
+        <span>短信验证</span>
+      </button>
+      <button class="tab" type="button" role="tab" aria-selected="false" aria-pressed="false" data-mode="password">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.8" r="3.8"/><path d="M12 11.6V21M12 16.3h3.4M12 19.4h2.4"/></svg>
+        <span>密码登录</span>
+      </button>
+      <button class="tab" type="button" role="tab" aria-selected="false" aria-pressed="false" data-mode="workspace">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.6" y="4" width="14.8" height="16.4" rx="2"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M9 16h6"/></svg>
+        <span>空间共创</span>
+      </button>
+    </div>
+
+    <div class="rule"><span>或静心使用通行钥匙</span></div>
+
+    <div class="dock">
+      <button class="dock__item" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.9c0-2 1.6-3 1.7-3.1-1-1.4-2.4-1.6-2.9-1.6-1.3-.1-2.5.8-3.1.8-.6 0-1.6-.7-2.6-.7-1.4 0-2.7.8-3.4 2-1.4 2.5-.4 6.2 1.1 8.2.7 1 1.6 2 2.7 2 1.1 0 1.5-.7 2.8-.7 1.3 0 1.6.7 2.7.7 1.1 0 1.9-1 2.6-2 .8-1.2 1.1-2.3 1.1-2.4 0 0-2.2-.9-2.7-3.2ZM14.3 6.4c.6-.7 1-1.6.9-2.6-.9.1-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.5 1 0 1.9-.5 2.5-1.2Z"/></svg>
+        <span>Apple</span>
+      </button>
+      <span class="dock__sep" aria-hidden="true"></span>
+      <button class="dock__item" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="color: var(--primary)"><path d="M8.7 4C5 4 2 6.5 2 9.6c0 1.7 1 3.3 2.6 4.3l-.6 2 2.3-1.2c.8.2 1.6.4 2.4.4h.5c-.2-.6-.3-1.2-.3-1.8 0-3 2.9-5.5 6.5-5.5h.5C15.3 5.8 12.3 4 8.7 4Z"/><path d="M22 13.3c0-2.6-2.6-4.7-5.9-4.7s-5.9 2.1-5.9 4.7 2.6 4.7 5.9 4.7c.7 0 1.4-.1 2.1-.3l1.9 1-.5-1.7c1.5-.9 2.4-2.2 2.4-3.7Z"/></svg>
+        <span>微信</span>
+      </button>
+      <span class="dock__sep" aria-hidden="true"></span>
+      <button class="dock__item" type="button">
+        <svg class="stroke" viewBox="0 0 24 24" aria-hidden="true" style="stroke: var(--secondary)"><circle cx="12" cy="12" r="8.4"/><path d="M9.1 9.8v.01M14.9 9.8v.01"/><path d="M8.6 14.2c1.9 1.8 4.9 1.8 6.8 0"/></svg>
+        <span>面容</span>
+      </button>
+    </div>
+
+    <footer class="consent">
+      <input type="checkbox" id="consent" checked aria-label="同意协议">
+      <p>
+        已阅读并同意 <a href="#">《浅梦生活策展公约》</a>、<a href="#">《隐私与静心条例》</a> 及《中国联通认证协议》
+      </p>
+    </footer>
+
+    <div class="homebar" aria-hidden="true"><i></i></div>
+  </section>
+
+  <script>
+    const quickLogin = document.querySelector('#quickLogin')
+    const quickLabel = quickLogin.querySelector('.quick__label')
+
+    document.querySelectorAll('.tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((item) => {
+          const selected = item === tab
+          item.setAttribute('aria-selected', String(selected))
+          item.setAttribute('aria-pressed', String(selected))
+        })
+      })
+    })
+
+    let restoreTimer
+    quickLogin.addEventListener('click', () => {
+      if (quickLogin.disabled) return
+      quickLogin.disabled = true
+      quickLogin.classList.add('is-busy')
+      quickLabel.textContent = '正在静心验证…'
+      clearTimeout(restoreTimer)
+      restoreTimer = setTimeout(() => {
+        quickLogin.classList.remove('is-busy')
+        quickLabel.textContent = '一键安全授权登录'
+        quickLogin.disabled = false
+      }, 1600)
+    })
+  </script>
+  <script src="../../../app-preview-simulator.js"></script>
+</body>
+</html>
